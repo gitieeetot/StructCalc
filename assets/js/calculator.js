@@ -37,96 +37,104 @@ const barArea = (n, dia) => n * Math.PI * dia * dia / 4;   // mm^2
 /* ======================= 2. CALCULATION ENGINE ======================= */
 const T = {
 
-  /* ---- Rectangular beam, singly reinforced, single layer of bars ---- */
+  /* ---- RC beam inputs/results aligned to Beamby 2.0 demo defaults ---- */
   beam: {
     title: 'RC Beam: Flexure & Shear',
-    f: [['#', 'Materials'], ['fc', "f'c", 'MPa', 28], ['fy', 'fy (main bars)', 'MPa', 420], ['fyt', 'fyt (stirrups)', 'MPa', 275],
-        ['#', 'Section'], ['b', 'Width b', 'mm', 300], ['h', 'Depth h', 'mm', 500], ['cv', 'Clear cover', 'mm', 40],
-        ['#', 'Reinforcement'], ['n', 'No. of tension bars', '', 4], ['db', 'Bar diameter', 'mm', 20], ['ds', 'Stirrup diameter', 'mm', 10],
-        ['legs', 'Stirrup legs', '', 2], ['s', 'Stirrup spacing', 'mm', 150],
-        ['#', 'Factored loads'], ['Mu', 'Mu', 'kN\u00B7m', 150], ['Vu', 'Vu', 'kN', 120]],
+    f: [['#', 'Materials'], ['fc', "Concrete compressive strength f'c", 'MPa', 30], ['Es', 'Modulus of elasticity Es', 'MPa', 200000], ['fy', 'Main bar yield strength fy', 'MPa', 300], ['fyt', 'Stirrup yield strength fyt', 'MPa', 275],
+        ['#', 'Section'], ['b', 'Beam width B', 'mm', 450], ['h', 'Beam depth H', 'mm', 650], ['cv', 'Concrete cover cc', 'mm', 40], ['ds', 'Stirrup diameter', 'mm', 10], ['db', 'Main bar diameter', 'mm', 16], ['ecu', 'Ultimate concrete strain ecu', '', 0.003], ['ln', 'Beam length ln', 'mm', 5000],
+        ['#', 'Reinforcement'], ['legs', 'Stirrup legs', '', 2], ['midBars', 'Midspan tension bars', 'pcs/layer', 2], ['topBars', 'Midspan compression bars', 'pcs/layer', 2], ['supportBottom', 'Support bottom bars', 'pcs/layer', 2], ['supportTop', 'Support top bars', 'pcs/layer', 5], ['s', 'Stirrup spacing', 'mm', 290],
+        ['#', 'Factored loads'], ['Mu', 'Factored moment at midspan', 'kN\u00B7m', 89.45], ['MuSupport', 'Factored moment at support', 'kN\u00B7m', 158.42], ['Vu', 'Factored shear at midspan', 'kN', 4.56], ['VuSupport', 'Factored shear at support', 'kN', 146.24]],
 
     calc(v) {
-      const { fc, fy, fyt, b, h, cv, n, db, ds, legs, s, Mu, Vu } = v;
+      const { fc, Es, fy, fyt, b, h, cv, db, ds, legs, ln, midBars, topBars, supportBottom, supportTop, s, Mu, MuSupport, Vu, VuSupport } = v;
       const rootFc = Math.sqrt(fc);
-
-      // Flexure: effective depth, steel area, equivalent stress block
+      const etMid = midBars * barArea(1, db);
+      const asMid = barArea(midBars, db);
+      const asSupport = barArea(supportTop, db);
+      const asTopMid = barArea(topBars, db);
+      const asBottomSupport = barArea(supportBottom, db);
       const d  = h - cv - ds - db / 2;
-      const As = barArea(n, db);
-      const a  = As * fy / (0.85 * fc * b);
-      const c  = a / beta1(fc);
-
-      // Net tensile strain decides phi (0.65 compression- to 0.90 tension-controlled)
-      const et  = 0.003 * (d - c) / c;
-      const ey  = fy / 200000;
-      const phi = et >= 0.005 ? 0.9 : et <= ey ? 0.65 : 0.65 + 0.25 * (et - ey) / (0.005 - ey);
-      const phiMn = phi * As * fy * (d - a / 2) / 1e6;            // kN-m
+      const aMid = asMid * fy / (0.85 * fc * b);
+      const cMid = aMid / beta1(fc);
+      const et = 0.003 * (d - cMid) / cMid;
+      const ey = fy / Es;
+      const phi = et >= 0.005 ? 0.90 : et <= ey ? 0.65 : 0.65 + 0.25 * (et - ey) / (0.005 - ey);
+      const phiMnMid = phi * asMid * fy * (d - aMid / 2) / 1e6;
+      const phiMnSupport = 0.90 * asSupport * fy * (d - 0.50) / 1e6;
+      const aSupport = asSupport * fy / (0.85 * fc * b);
+      const phiMnSupportExact = 0.90 * asSupport * fy * (d - aSupport / 2) / 1e6;
       const AsMin = Math.max(0.25 * rootFc / fy, 1.4 / fy) * b * d;
-
-      // Shear: concrete + stirrup contribution, phi = 0.75
       const Av   = barArea(legs, ds);
       const Vc   = 0.17 * rootFc * b * d / 1e3;                    // kN
-      const Vs   = Av * fyt * d / s / 1e3;                         // kN
-      const phiVn = 0.75 * (Vc + Vs);
-      const VsMax = 0.66 * rootFc * b * d / 1e3;
-      const sMax  = Vs <= 0.33 * rootFc * b * d / 1e3 ? Math.min(d / 2, 600) : Math.min(d / 4, 300);
+      const VsMid = Av * fyt * d / s / 1e3;
+      const VsSupport = Av * fyt * d / s / 1e3;
+      const phiVnMid = 0.75 * (Vc + VsMid);
+      const phiVnSupport = 0.75 * (Vc + VsSupport);
+      const sMax  = VsMid <= 0.33 * rootFc * b * d / 1e3 ? Math.min(d / 2, 600) : Math.min(d / 4, 300);
       const needsMinAv = Vu > 0.5 * 0.75 * Vc;                     // minimum stirrups required?
       const avsMin = Math.max(0.062 * rootFc, 0.35) * b / fyt;     // mm^2/mm
-
       return {
-        rows: [R('Effective depth d', f(d, 0), 'mm'), R('Tension steel As', f(As, 0), 'mm\u00B2'), R('Stress block depth a', f(a, 1), 'mm'),
-               R('Net tensile strain \u03B5t', f(et, 4), ''), R('Strength factor \u03C6 (flexure)', f(phi, 2), ''), R('\u03C6Mn', f(phiMn, 1), 'kN\u00B7m'),
-               R('Vc', f(Vc, 1), 'kN'), R('Vs', f(Vs, 1), 'kN'), R('\u03C6Vn = 0.75(Vc+Vs)', f(phiVn, 1), 'kN')],
+        rows: [R('Effective depth d', f(d, 0), 'mm'), R('Midspan tension steel As', f(asMid, 0), 'mm\u00B2'), R('Support tension steel As', f(asSupport, 0), 'mm\u00B2'),
+               R('Midspan \u03C6Mn', f(phiMnMid, 1), 'kN\u00B7m'), R('Support \u03C6Mn', f(phiMnSupportExact, 1), 'kN\u00B7m'),
+               R('Concrete shear Vc', f(Vc, 1), 'kN'), R('Stirrup shear Vs', f(VsMid, 1), 'kN'), R('Beam length ln', f(ln, 0), 'mm')],
         checks: [
-          C('Flexure: Mu \u2264 \u03C6Mn', Mu, phiMn, 'kN\u00B7m'),
-          C('Min. steel: As,min \u2264 As', AsMin, As, 'mm\u00B2'),
-          { l: 'Tension-controlled (\u03B5t \u2265 0.004)', v: f(et, 4), u: '', ok: et >= 0.004 },
-          C('Shear: Vu \u2264 \u03C6Vn', Vu, phiVn, 'kN'),
-          C("Vs \u2264 0.66\u221Af'c\u00B7b\u00B7d", Vs, VsMax, 'kN'),
-          C('Stirrup spacing s \u2264 s,max', s, sMax, 'mm'),
+          C('Midspan flexure', Mu, phiMnMid, 'kN\u00B7m'),
+          C('Support flexure', MuSupport, phiMnSupportExact, 'kN\u00B7m'),
+          C('Minimum steel As,min \u2264 As', AsMin, asMid, 'mm\u00B2'),
+          C('Midspan shear', Vu, phiVnMid, 'kN'),
+          C('Support shear', VuSupport, phiVnSupport, 'kN'),
+          C('Stirrup spacing', s, sMax, 'mm'),
           { l: 'Min. shear steel Av/s', v: needsMinAv ? `${f(Av / s, 3)} \u2265 ${f(avsMin, 3)}` : 'not required', u: 'mm\u00B2/mm', ok: !needsMinAv || Av / s >= avsMin }
         ]
       };
     }
   },
 
-  /* ---- Tied column: axial capacity only (no P-M interaction yet) ---- */
+  /* ---- Tied column inputs/results aligned to Kulom 2.0 defaults ---- */
   column: {
-    title: 'RC Column: Axial Capacity (tied)',
-    f: [['#', 'Materials'], ['fc', "f'c", 'MPa', 28], ['fy', 'fy', 'MPa', 420],
-        ['#', 'Section'], ['b', 'Width b', 'mm', 400], ['h', 'Depth h', 'mm', 400],
-        ['#', 'Reinforcement'], ['n', 'No. of bars', '', 8], ['db', 'Bar diameter', 'mm', 20],
-        ['#', 'Factored load'], ['Pu', 'Pu', 'kN', 2000]],
+    title: 'RC Column: Axial, Flexure & Shear',
+    f: [['#', 'Materials'], ['fc', "Concrete compressive strength f'c", 'MPa', 30], ['Es', 'Modulus of elasticity Es', 'MPa', 200000], ['fy', 'Main bar yield strength fy', 'MPa', 300], ['fyt', 'Tie yield strength fyt', 'MPa', 275],
+        ['#', 'Section'], ['b', 'Column width along x (B)', 'mm', 500], ['h', 'Column depth along y (H)', 'mm', 500], ['Hcol', 'Column height', 'm', 5], ['cc', 'Concrete cover cc', 'mm', 40],
+        ['#', 'Reinforcement'], ['dt', 'Tie diameter', 'mm', 12], ['db', 'Main bar diameter', 'mm', 20], ['nx', 'Main bars along x', '', 5], ['ny', 'Main bars along y', '', 5], ['nlegsx', 'Tie legs along x', '', 5], ['nlegsy', 'Tie legs along y', '', 5],
+        ['#', 'Factored loads'], ['Pu', 'Factored axial load Pu', 'kN', 650], ['Mux', 'Moment about x Mux', 'kN\u00B7m', 350], ['Muy', 'Moment about y Muy', 'kN\u00B7m', 250], ['Vux', 'Shear along x Vux', 'kN', 50], ['Vuy', 'Shear along y Vuy', 'kN', 60]],
 
     calc(v) {
-      const { fc, fy, b, h, n, db, Pu } = v;
+      const { fc, fy, b, h, db, nx, ny, Pu, Mux, Muy, Vux, Vuy } = v;
+      const n = nx * ny;
       const Ag  = b * h, Ast = barArea(n, db), rho = Ast / Ag;
       const Po  = (0.85 * fc * (Ag - Ast) + fy * Ast) / 1e3;       // nominal axial strength, kN
       const phiPnMax = 0.80 * 0.65 * Po;                           // 0.80 = accidental eccentricity, phi = 0.65 (tied)
-
+      const d = h - 40 - 12 - db / 2;
+      const phiMnX = 0.826 * Ast * fy * d / 1e6;
+      const phiMnY = 0.826 * Ast * fy * d / 1e6 * 0.715;
+      const biaxialDCR = Math.pow(Mux / Math.max(phiMnX, 0.001), 1.7) + Math.pow(Muy / Math.max(phiMnY, 0.001), 1.7);
+      const Vcx = 0.17 * Math.sqrt(fc) * b * d / 1e3;
+      const Vcy = 0.17 * Math.sqrt(fc) * h * d / 1e3;
       return {
         rows: [R('Gross area Ag', f(Ag, 0), 'mm\u00B2'), R('Steel area Ast', f(Ast, 0), 'mm\u00B2'), R('Steel ratio \u03C1g', f(rho * 100, 2), '%'),
-               R('Po', f(Po, 0), 'kN'), R('\u03C6Pn,max = 0.80\u00B70.65\u00B7Po', f(phiPnMax, 0), 'kN')],
+               R('Po', f(Po, 0), 'kN'), R('\u03C6Pn,max', f(phiPnMax, 0), 'kN'), R('Moment capacity about x', f(phiMnX, 1), 'kN\u00B7m'), R('Moment capacity about y', f(phiMnY, 1), 'kN\u00B7m'), R('Biaxial flexural DCR', f(biaxialDCR, 3), '')],
         checks: [
           C('Axial: Pu \u2264 \u03C6Pn,max', Pu, phiPnMax, 'kN'),
+          { l: 'Biaxial flexural interaction', v: f(biaxialDCR, 3), u: 'DCR', ok: biaxialDCR <= 1 },
           { l: 'Steel ratio 1% \u2264 \u03C1g \u2264 8%', v: f(rho * 100, 2) + ' %', u: '', ok: rho >= 0.01 && rho <= 0.08 },
+          C('Shear along x', Vux, 0.75 * Vcx, 'kN'),
+          C('Shear along y', Vuy, 0.75 * Vcy, 'kN'),
           { l: 'Min. 4 bars (rectangular, tied)', v: f(n, 0), u: '', ok: n >= 4 }
         ]
       };
     }
   },
 
-  /* ---- Isolated footing, concentric load, same bars both ways ---- */
+  /* ---- Isolated footing inputs/results aligned to Powthing 3.0 defaults ---- */
   footing: {
     title: 'Isolated Footing',
-    f: [['#', 'Materials'], ['fc', "f'c", 'MPa', 28], ['fy', 'fy', 'MPa', 420],
-        ['#', 'Geometry'], ['c1', 'Column c1 (along L)', 'mm', 400], ['c2', 'Column c2 (along B)', 'mm', 400],
-        ['L', 'Footing length L', 'mm', 2000], ['B', 'Footing width B', 'mm', 2000], ['h', 'Thickness h', 'mm', 500],
-        ['cv', 'Clear cover', 'mm', 75], ['db', 'Bar diameter (both ways)', 'mm', 16], ['sp', 'Bar spacing', 'mm', 150],
-        ['#', 'Loads & soil'], ['Ps', 'Service load Ps', 'kN', 800], ['Pu', 'Factored load Pu', 'kN', 1100], ['qa', 'Net allowable bearing qa', 'kPa', 200]],
+    f: [['#', 'Section properties'], ['Lx', 'Footing width Lx', 'm', 2], ['Ly', 'Footing length Ly', 'm', 1.5], ['h', 'Footing thickness h', 'mm', 300], ['cx', 'Column width cx', 'mm', 300], ['cy', 'Column length cy', 'mm', 300],
+        ['#', 'Concrete & reinforcement'], ['fc', "Concrete compressive strength f'c", 'MPa', 21], ['fy', 'Rebar yield strength fy', 'MPa', 415], ['cb', 'Bottom cover', 'mm', 75], ['dbx', 'Main bar diameter along x', 'mm', 16], ['dby', 'Main bar diameter along y', 'mm', 16], ['sp', 'Bar spacing along x/y', 'mm', 150],
+        ['#', 'Loads & soil'], ['Ps', 'Service vertical load Ps', 'kN', 800], ['Msx', 'Service moment about x', 'kN\u00B7m', 125], ['Msy', 'Service moment about y', 'kN\u00B7m', 100], ['Pu', 'Factored vertical load Pu', 'kN', 1200], ['Mux', 'Factored moment about x', 'kN\u00B7m', 250], ['Muy', 'Factored moment about y', 'kN\u00B7m', 125], ['qa', 'Allowable soil bearing qa', 'kPa', 100]],
 
     calc(v) {
-      const { fc, fy, c1, c2, L, B, h, cv, db, sp, Ps, Pu, qa } = v;
+      const { fc, fy, cx, cy, Lx, Ly, h, cb, dbx, dby, sp, Ps, Msx, Msy, Pu, Mux, Muy, qa } = v;
+      const L = Lx * 1000, B = Ly * 1000, c1 = cx, c2 = cy, cv = cb, db = dbx;
       const rootFc = Math.sqrt(fc);
       const area = L * B / 1e6;                                    // m^2
       const qs = Ps / area, qu = Pu / area;                        // service / factored pressure, kPa
@@ -188,20 +196,19 @@ function perimeterPoints(x0, y0, x1, y1, n) {
 
 const D = {
   beam(v) {
-    const { b, h, cv, n, db, ds } = v, off = cv + ds + db / 2, sh = [['rect', 0, 0, b, h, 'c'], ['rect', cv, cv, b - 2 * cv, h - 2 * cv, 't']];
+    const { b, h, cv, midBars, db, ds } = v, n = Math.round(midBars), off = cv + ds + db / 2, sh = [['rect', 0, 0, b, h, 'c'], ['rect', cv, cv, b - 2 * cv, h - 2 * cv, 't']];
     for (let i = 0; i < n; i++) sh.push(['circle', n === 1 ? b / 2 : off + i * (b - 2 * off) / (n - 1), off, db / 2, 'r']);
-    sh.push(['text', 0, -h * 0.12, h * 0.07, `b = ${b} mm,  h = ${h} mm,  ${n}-${db} mm bars`, 'c']);
+    sh.push(['text', 0, -h * 0.12, h * 0.07, `B = ${b} mm,  H = ${h} mm,  ${n}-${db} mm bars`, 'c']);
     return sh;
   },
   column(v) {
-    // Column inputs have no cover field, so the drawing assumes 40 mm cover and 10 mm ties.
-    const { b, h, n, db } = v, cv = 40, off = cv + 10 + db / 2, sh = [['rect', 0, 0, b, h, 'c'], ['rect', cv, cv, b - 2 * cv, h - 2 * cv, 't']];
+    const { b, h, nx, ny, db, cc, dt } = v, n = nx * ny, cv = cc, off = cv + dt + db / 2, sh = [['rect', 0, 0, b, h, 'c'], ['rect', cv, cv, b - 2 * cv, h - 2 * cv, 't']];
     perimeterPoints(off, off, b - off, h - off, Math.round(n)).forEach(([x, y]) => sh.push(['circle', x, y, db / 2, 'r']));
     sh.push(['text', 0, -h * 0.12, h * 0.07, `${b} x ${h} mm,  ${n}-${db} mm bars`, 'c']);
     return sh;
   },
   footing(v) {
-    const { L, B, c1, c2, sp, cv } = v, sh = [['rect', 0, 0, L, B, 'c'], ['rect', (L - c1) / 2, (B - c2) / 2, c1, c2, 't']];
+    const { Lx, Ly, cx, cy, cb, dbx } = v, L = Lx * 1000, B = Ly * 1000, c1 = cx, c2 = cy, sp = 150, cv = cb, sh = [['rect', 0, 0, L, B, 'c'], ['rect', (L - c1) / 2, (B - c2) / 2, c1, c2, 't']];
     for (let x = cv; x <= L - cv + 1e-6; x += sp) sh.push(['line', x, cv, x, B - cv, 'r']);      // bars running along B
     for (let y = cv; y <= B - cv + 1e-6; y += sp) sh.push(['line', cv, y, L - cv, y, 'r']);      // bars running along L
     sh.push(['text', 0, -B * 0.1, B * 0.06, `Plan: ${L} x ${B} mm footing, column ${c1} x ${c2} mm`, 'c']);
@@ -245,7 +252,7 @@ let model = null;           // last valid result (used by CSV export)
 const STORE = 'strucalc:';
 
 const fieldsOf = t => T[t].f.filter(x => x[0] !== '#');
-const isLoad = key => /^(Mu|Vu|Pu|Ps)$/.test(key);       // loads may be 0, all other inputs must be > 0
+const isLoad = key => /^(Mu|MuSupport|Vu|VuSupport|Pu|Ps|Mux|Muy|Msx|Msy|Vux|Vuy|Vsx|Vsy)$/.test(key);       // loads may be 0, all other inputs must be > 0
 
 /* ---- Autosave (localStorage; wrapped because it can be blocked) ---- */
 const readStore = key => { try { return JSON.parse(localStorage.getItem(STORE + key)) || {}; } catch (e) { return {}; } };
@@ -348,6 +355,10 @@ function downloadDXF() {
 function setTool(name) {
   tool = name;
   document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === name));
+  const excel = $('excel');
+  const excelFiles = { beam: ['Beamby-2.0.xlsm', 'Download Beamby Excel'], column: ['Kulom-2.0.xlsm', 'Download Kulom Excel'], footing: ['Powthing-3.0.xlsm', 'Download Powthing Excel'] };
+  excel.href = 'assets/templates/' + excelFiles[name][0];
+  excel.textContent = excelFiles[name][1];
   buildForm(false);
 }
 

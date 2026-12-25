@@ -23,7 +23,7 @@ if (modal) {
 }
 
 /* ---- Formula hub (formulas.html): category filter + text search work together ---- */
-const filterBtns = document.querySelectorAll('.filters button');
+const filterBtns = document.querySelectorAll('.filters button[data-filter]');
 const searchBox = document.getElementById('search');
 if (filterBtns.length) {
   let category = 'all';
@@ -37,7 +37,8 @@ if (filterBtns.length) {
       card.hidden = !match;
       if (match) shown++;
     });
-    document.getElementById('no-results').hidden = shown > 0;
+    const noResults = document.getElementById('no-results');
+    if (noResults) noResults.hidden = shown > 0;
   };
 
   filterBtns.forEach(btn => btn.addEventListener('click', () => {

@@ -79,7 +79,7 @@ footer{background:var(--navy);color:#94A3B8;padding:28px 0;font-size:.9rem}
 .banner.pass{background:#DCFCE7;border-color:var(--ok)}.banner.fail{background:#FEE2E2;border-color:#DC2626}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .scroll{overflow-x:auto}
-@media(max-width:900px){.app{grid-template-columns:1fr}}
+@media(max-width:900px){.app{width:100%;grid-template-columns:minmax(0,1fr)}.app .panel{min-width:0}.drawbox{max-width:100%}}
 @media print{.nav,footer,.noprint,.inputs{display:none!important}body{background:#fff}
 .app{display:block}.panel{border:0;padding:0}h1{font-size:1.4rem}#report{font-size:11pt}}
 /* utilization bar (calculator checks) and formula search */
@@ -87,5 +87,5 @@ footer{background:var(--navy);color:#94A3B8;padding:28px 0;font-size:.9rem}
 .bar i{display:block;height:100%;background:var(--ok)}.bar.fail i{background:#DC2626}
 .search{width:100%;max-width:380px;margin-top:18px}
 /* live drawing */
-.drawbox{max-width:360px;margin:8px auto}
+.drawbox{width:100%;max-width:520px;margin:8px auto;overflow:hidden}
 .draw{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line)}
