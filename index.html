@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strucalc | Verified RC Design Templates (Mathcad &amp; Excel)</title>
+<meta name="description" content="Verified reinforced concrete column, beam and footing calculation templates for ACI 318 and NSCP 2015.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css"></head><body>
+<header class="nav"><div class="wrap">
+<a class="brand" href="index.html">Struc<span>calc</span></a>
+<button class="menu-btn" aria-label="Menu" aria-expanded="false">&#9776;</button>
+<ul id="menu">
+<li><a href="index.html#templates">Templates</a></li>
+<li><a href="index.html#previews">Sample Previews</a></li>
+<li><a href="calculator.html">Calculator</a></li>
+<li><a href="formulas.html">Formulas &amp; Learning</a></li>
+<li><a class="btn sm" href="index.html#inquiry">Request Rates</a></li>
+</ul></div></header>
+<!-- Main content: hero > templates > previews (modal) > verification > inquiry form -->
+<main>
+<div class="wrap hero">
+<div>
+<h1>Design calculations you can check line by line.</h1>
+<p class="lead">Reinforced concrete column, beam and isolated footing templates in Mathcad and Excel, benchmarked against commercial software.</p>
+<div class="badges"><span class="badge">ACI 318</span><span class="badge">NSCP 2015</span><span class="badge">Mathcad</span><span class="badge">MS Excel</span></div>
+<div class="cta"><a class="btn" href="#templates">Browse templates</a><a class="btn ghost" href="calculator.html">Try the free demo</a><a class="btn ghost" href="formulas.html">Learn the formulas</a></div>
+</div>
+<img class="sheet" src="assets/images/sheets/beam-sheet.svg" alt="Sample beam calculation sheet">
+</div>
+
+<section id="templates"><div class="wrap">
+<h2>Templates</h2><p class="lead">Each template lists every input, code clause and check, so reviewers can follow the logic.</p>
+<div class="grid" style="margin-top:24px">
+<article class="card"><h3>Kulom 2.0</h3><p><b>RC Column.</b> Biaxial bending with axial load, interaction check, shear along both axes, bar spacing and tie schedule.</p><div class="tags"><span>Mathcad</span><span>Excel</span></div><a class="btn sm" href="#inquiry">Ask for price</a></article>
+<article class="card"><h3>Beamby 2.0</h3><p><b>RC Beam.</b> Midspan and support flexure with compression steel, shear, and seismic hoop detailing with stirrup schedule.</p><div class="tags"><span>Mathcad</span><span>Excel</span></div><a class="btn sm" href="#inquiry">Ask for price</a></article>
+<article class="card"><h3>Powthing 3.0</h3><p><b>Isolated Footing.</b> Eccentric loads with uplift, sliding and overturning, one-way and punching shear, flexure both ways, development length.</p><div class="tags"><span>Mathcad</span><span>Excel</span></div><a class="btn sm" href="#inquiry">Ask for price</a></article>
+<article class="card featured"><h3>Full Bundle</h3><p>Beamby, Kulom and Powthing together, with updates.</p><div class="tags"><span style="color:#0F172A">Best value</span></div><a class="btn sm" href="#inquiry">Ask for bundle rate</a></article>
+</div></div></section>
+
+<section id="previews"><div class="wrap">
+<h2>Sample previews</h2><p class="lead">Click a sheet to enlarge. Layout and sample values follow the real templates.</p>
+<div class="grid" style="margin-top:24px">
+<button class="thumb" data-img="assets/images/sheets/column-sheet.svg" data-title="RC Column sheet"><img src="assets/images/sheets/column-sheet.svg" alt="Column sheet preview"><span>Kulom 2.0: RC Column</span></button>
+<button class="thumb" data-img="assets/images/sheets/beam-sheet.svg" data-title="RC Beam sheet"><img src="assets/images/sheets/beam-sheet.svg" alt="Beam sheet preview"><span>Beamby 2.0: RC Beam</span></button>
+<button class="thumb" data-img="assets/images/sheets/footing-sheet.svg" data-title="Isolated Footing sheet"><img src="assets/images/sheets/footing-sheet.svg" alt="Footing sheet preview"><span>Powthing 3.0: Isolated Footing</span></button>
+</div></div></section>
+<dialog id="modal" aria-label="Sheet preview"><div class="bar"><span id="modal-title"></span><button aria-label="Close" id="modal-close">&times;</button></div><img id="modal-img" alt=""></dialog>
+
+<section id="verification"><div class="wrap">
+<h2>Verification</h2><p class="lead">Results are compared against commercial software before release.</p>
+<ul class="checks" style="margin-top:20px">
+<li>Benchmarked against commercial design software</li><li>Compliant with ACI 318 and NSCP 2015</li>
+<li>Every code clause cited beside its calculation</li><li>Pass/fail checks shown for each design step</li></ul>
+</div></section>
+
+<section id="inquiry"><div class="wrap inquiry">
+<div><h2>Request rates</h2>
+<form id="inquiry-form">
+<label>Name<input name="name" required></label>
+<label>Email<input type="email" name="email" required></label>
+<label>Interested in<select name="product"><option>Full Bundle</option><option>RC Column</option><option>RC Beam</option><option>Isolated Footing</option></select></label>
+<label>Format<select name="format"><option>Excel</option><option>Mathcad</option><option>Both</option></select></label>
+<label>Message<textarea name="msg" rows="4"></textarea></label>
+<button class="btn" type="submit">Send inquiry</button><p class="note" id="form-status" role="status"></p>
+</form></div>
+<div><h3>Prefer to chat?</h3><p class="note">Placeholder links. Replace with the engineer's real details.</p>
+<div class="cta" style="flex-direction:column;align-items:flex-start">
+<a class="btn ghost" href="https://m.me/your-page">Message on Messenger</a>
+<a class="btn ghost" href="mailto:name@example.com">Email name@example.com</a></div></div>
+</div></section>
+</main>
+<footer><div class="wrap">Prototype for demonstration. Templates are design aids; the engineer of record remains responsible for results.</div></footer><script src="assets/js/main.js"></script></body></html>

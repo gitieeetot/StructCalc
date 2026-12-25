@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Online Calculator | Strucalc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css"></head><body>
+<header class="nav"><div class="wrap">
+<a class="brand" href="index.html">Struc<span>calc</span></a>
+<button class="menu-btn" aria-label="Menu" aria-expanded="false">&#9776;</button>
+<ul id="menu">
+<li><a href="index.html#templates">Templates</a></li>
+<li><a href="index.html#previews">Sample Previews</a></li>
+<li><a href="calculator.html" aria-current="page">Calculator</a></li>
+<li><a href="formulas.html">Formulas &amp; Learning</a></li>
+<li><a class="btn sm" href="index.html#inquiry">Request Rates</a></li>
+</ul></div></header>
+<main><div class="wrap" style="padding-top:40px;padding-bottom:64px">
+<h1 class="noprint">Quick check <span class="badge">Demo</span></h1>
+<p class="lead noprint">This simplified demo shows how the full Strucalc templates work. Enter your data on the left; results and the drawing update as you type. Results update as you type. Units: MPa, mm, kN, kPa. Code basis: NSCP 2015 / ACI 318-14.</p>
+<div class="filters noprint" role="group" aria-label="Choose template">
+<button data-tool="beam" aria-pressed="true">RC Beam</button><button data-tool="column" aria-pressed="false">RC Column</button><button data-tool="footing" aria-pressed="false">Isolated Footing</button></div>
+<!-- Left: input form (hidden when printing). Right: live report (the only part that prints). -->
+<div class="app">
+<form class="panel inputs" onsubmit="return false">
+<div class="meta"><label>Project<input id="pj" placeholder="Project name"></label><label>Prepared by<input id="en" placeholder="Engineer"></label><label>Date<input id="dt" type="date"></label></div>
+<div id="fields"></div>
+<div class="actions"><button type="button" class="btn ghost sm" id="reset">Reset to sample values</button></div>
+</form>
+<div class="panel" id="report-wrap"><div class="actions noprint"><button class="btn sm" id="print">Print / Save as PDF</button><button class="btn ghost sm" id="csv">Download CSV</button><button class="btn ghost sm" id="dxf">Download DXF (AutoCAD)</button></div>
+<div id="report" class="scroll" aria-live="polite"></div></div>
+</div></div></main>
+<footer><div class="wrap">Prototype for demonstration. Verify results independently; the engineer of record remains responsible.</div></footer>
+<script src="assets/js/main.js"></script><script src="assets/js/calculator.js"></script></body></html>

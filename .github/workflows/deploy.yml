@@ -1,0 +1,35 @@
+# Strucalc: upload the site to InfinityFree (FTP) every time you push to the main branch.
+#
+# One-time setup in GitHub: repo > Settings > Secrets and variables > Actions > New repository secret
+#   FTP_SERVER    hostname from InfinityFree > your account > FTP details (e.g. ftpupload.net)
+#   FTP_USERNAME  your FTP username (e.g. if0_12345678)
+#   FTP_PASSWORD  your FTP password
+name: Deploy to InfinityFree
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:            # lets you also run it by hand from the Actions tab
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Get the latest code from the repository
+      - uses: actions/checkout@v4
+
+      # 2. Upload only the files that changed since the last deploy
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp                  # InfinityFree offers FTP, not SFTP
+          port: 21
+          local-dir: ./                  # repo root = project folder (index.html at the top)
+          server-dir: /htdocs/           # for an added domain use /yourdomain.com/htdocs/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
