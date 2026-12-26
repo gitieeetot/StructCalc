@@ -11,24 +11,31 @@
 <li><a href="index.html#templates">Templates</a></li>
 <li><a href="index.html#previews">Sample Previews</a></li>
 <li><a href="calculator.html" aria-current="page">Calculator</a></li>
+<li><button class="btn sm download-trigger" id="download-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="downloads-dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"></path></svg><span>Download File</span></button></li>
 <li><a href="formulas.html">Formulas &amp; Learning</a></li>
 <li><a class="btn sm" href="index.html#inquiry">Request Rates</a></li>
 </ul></div></header>
-<main><div class="wrap calculator-wrap" style="padding-top:40px;padding-bottom:64px">
-<div class="calculator-intro">
-<div class="calculator-intro-copy">
-<h1 class="noprint">Quick check <span class="badge">Demo</span></h1>
-<p class="lead noprint">Excel-aligned demo of the Beamby, Kulom and Powthing templates. Enter values on the left; engineering checks and the live drawing update as you type. Units: MPa, mm, m, kN, kN·m, kPa. Code basis: NSCP 2015 / ACI 318-14.</p>
+<dialog class="download-dialog noprint" id="downloads-dialog" aria-labelledby="downloads-heading">
+<div class="download-dialog-header">
+<div><p class="download-eyebrow">STRUCTCALC EXPORT CENTER</p><h2 id="downloads-heading">Downloads</h2><p>Export files for this design or reopen a saved project.</p></div>
+<button class="download-dialog-close" id="download-close" type="button" aria-label="Close downloads"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
 </div>
-<section class="download-panel noprint" aria-label="Downloads">
+<section class="download-panel" aria-label="Export options">
 <div class="download-toolbar">
-<h3 class="download-title">Downloads</h3>
+<h3 class="download-title">Choose a file type</h3>
 <label class="download-kind" for="download-type">File type<select id="download-type"><option value="csv">CSV results</option><option value="dxf">CAD drawing (DXF)</option><option value="xlsx">Excel results (XLSX)</option><option value="project">StrucCalc project (JSON)</option></select></label>
 <button class="btn ghost sm" id="download-selected">Download selected</button><button class="btn sm" id="print">Download PDF</button><button class="btn ghost sm" id="project-load">Open project (JSON)</button><input id="project-file" type="file" accept=".json,application/json" hidden><a class="btn ghost sm" id="excel" href="assets/templates/Beamby-2.0.xlsm" download>Download Excel template (.xlsm)</a>
 </div>
 <p class="note export-help">Choose a file type for the current valid inputs. Download PDF opens your browser's print dialog; choose Save as PDF. XLSX is a results snapshot, not a recalculating workbook. DXF drawings are schematic and must be checked before use. Project files stay on your device.</p>
 <p id="export-status" class="export-status" role="status" aria-live="polite"></p>
 </section>
+</dialog>
+<main><div class="wrap calculator-wrap" style="padding-top:40px;padding-bottom:64px">
+<div class="calculator-intro">
+<div class="calculator-intro-copy">
+<h1 class="noprint">Quick check <span class="badge">Demo</span></h1>
+<p class="lead noprint">Excel-aligned demo of the Beamby, Kulom and Powthing templates. Enter values on the left; engineering checks and the live drawing update as you type. Units: MPa, mm, m, kN, kN·m, kPa. Code basis: NSCP 2015 / ACI 318-14.</p>
+</div>
 </div>
 <div class="filters noprint" role="group" aria-label="Choose template">
 <button data-tool="beam" aria-pressed="true">RC Beam</button><button data-tool="column" aria-pressed="false">RC Column</button><button data-tool="footing" aria-pressed="false">Isolated Footing</button></div>

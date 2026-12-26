@@ -660,6 +660,29 @@ function setTool(name, values) {
 document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.tool; setTool(b.dataset.tool); }));
 ['pj', 'en', 'dt'].forEach(id => $(id).addEventListener('input', update));
 $('reset').addEventListener('click', () => { clearStore(tool); buildForm(true); });
+$('download-toggle').addEventListener('click', () => {
+  const menu = document.getElementById('menu'), menuButton = document.querySelector('.menu-btn');
+  if (menu && menuButton) {
+    menu.classList.remove('open');
+    menuButton.setAttribute('aria-expanded', 'false');
+  }
+  $('downloads-dialog').showModal();
+  $('download-toggle').setAttribute('aria-expanded', 'true');
+});
+$('download-close').addEventListener('click', () => $('downloads-dialog').close());
+$('downloads-dialog').addEventListener('click', event => {
+  if (event.target === $('downloads-dialog')) $('downloads-dialog').close();
+});
+$('downloads-dialog').addEventListener('close', () => {
+  $('download-toggle').setAttribute('aria-expanded', 'false');
+  $('download-toggle').focus();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && $('downloads-dialog').open) {
+    event.preventDefault();
+    $('downloads-dialog').close();
+  }
+});
 $('print').addEventListener('click', () => {
   setExportStatus('Print dialog opened. Choose Save as PDF to download the report.');
   window.print();
