@@ -64,28 +64,60 @@ footer{background:var(--navy);color:#94A3B8;padding:28px 0;font-size:.9rem}
 .nav ul{display:none;position:absolute;top:60px;left:0;right:0;background:var(--navy);flex-direction:column;align-items:flex-start;padding:16px 20px}.nav ul.open{display:flex}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* calculator */
-.app{display:grid;gap:24px;grid-template-columns:minmax(280px,390px) 1fr;align-items:start}
+.calculator-wrap{width:100%;max-width:none}
+.app{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
 .panel{background:#fff;border:1px solid var(--line);padding:18px}
+.inputs,.report-panel,.visualization-panel{min-width:0}
+.visualization-panel h2{font-size:1.25rem;margin:0 0 14px}
 .fld{display:grid;grid-template-columns:1fr 92px 44px;gap:8px;align-items:center;margin:6px 0;font-size:.9rem}
 .fld span:last-child{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
 .group{font-family:var(--mono);font-weight:700;color:var(--blue);font-size:.85rem;margin:16px 0 4px;border-bottom:1px solid var(--line)}
 .meta{display:grid;gap:8px}.meta input{width:100%}
-#report table{width:100%;border-collapse:collapse;font-size:.92rem;margin:6px 0 18px}
+#report h2{font-size:1.3rem;margin:0 0 8px}
+#report h3{font-size:1rem;margin:20px 0 6px}
+#report table{width:100%;border-collapse:collapse;font-size:.84rem;margin:6px 0 18px}
 #report th,#report td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
 #report th{background:var(--slate);font-family:var(--mono);font-size:.8rem}
 #report td.n{font-family:var(--mono)}
 .pass{color:var(--ok);font-weight:700}.fail{color:#DC2626;font-weight:700}
 .banner{padding:10px 14px;font-weight:700;border-left:5px solid;margin:12px 0}
 .banner.pass{background:#DCFCE7;border-color:var(--ok)}.banner.fail{background:#FEE2E2;border-color:#DC2626}
+.check-summary{font-size:.85rem;font-weight:500;margin:4px 0 0}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .scroll{overflow-x:auto}
-@media(max-width:900px){.app{width:100%;grid-template-columns:minmax(0,1fr)}.app .panel{min-width:0}.drawbox{max-width:100%}}
+.drawbox{width:100%;margin:0 auto 14px;overflow:hidden}
+.draw{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:4px}
+.draw-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:10px 0 20px;font-size:.78rem;color:var(--muted)}
+.draw-legend span{display:inline-flex;align-items:center;gap:6px}
+.legend-swatch{width:10px;height:10px;border-radius:2px;background:var(--navy)}
+.legend-swatch.tie{background:var(--blue)}.legend-swatch.rebar{background:#DC2626}
+.utilization-title{font-size:.95rem;margin:18px 0 8px;color:var(--navy)}
+.utilization-list{display:grid;gap:8px}
+.utilization-item{padding:9px 10px;border:1px solid var(--line);border-radius:4px;background:#fff}
+.utilization-heading{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:.78rem;line-height:1.35}
+.utilization-heading span:first-child{min-width:0}
+.utilization-heading .pass,.utilization-heading .fail{white-space:nowrap}
+.utilization-track{height:7px;margin-top:7px;background:var(--slate);border-radius:5px;overflow:hidden}
+.utilization-fill{height:100%;background:var(--ok);border-radius:5px}
+.utilization-fill.fail{background:#DC2626}
+.utilization-note{font-size:.75rem;color:var(--muted);margin:8px 0}
+#visualization .banner{font-size:.9rem}
+@media(max-width:1055px){.app{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"inputs report" "visualization visualization"}
+.inputs{grid-area:inputs}.report-panel{grid-area:report}.visualization-panel{grid-area:visualization}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-areas:"inputs" "report" "visualization"}.drawbox{max-width:100%}}
 @media print{.nav,footer,.noprint,.inputs{display:none!important}body{background:#fff}
-.app{display:block}.panel{border:0;padding:0}h1{font-size:1.4rem}#report{font-size:11pt}}
-/* utilization bar (calculator checks) and formula search */
-.bar{display:inline-block;width:56px;height:6px;background:var(--slate);border:1px solid var(--line);margin-left:8px;vertical-align:middle}
-.bar i{display:block;height:100%;background:var(--ok)}.bar.fail i{background:#DC2626}
+.app{display:block}.visualization-panel{display:none!important}.panel{border:0;padding:0}h1{font-size:1.4rem}#report{font-size:11pt}}
+/* formula search */
 .search{width:100%;max-width:380px;margin-top:18px}
-/* live drawing */
-.drawbox{width:100%;max-width:520px;margin:8px auto;overflow:hidden}
-.draw{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line)}
+.implementation-warning{background:#FFF7ED;border:1px solid #FDBA74;border-left:5px solid #EA580C;padding:16px 18px;margin:20px 0}
+.implementation-warning h2{font-size:1.1rem;margin:0 0 8px}
+.implementation-warning p{margin:0}
+.implementation-gap{background:#FEF2F2;border-left:4px solid #DC2626;padding:10px 12px;margin:14px 0 12px}
+.community-section{padding:36px 0 0}
+.community-section h2{font-size:1.5rem}
+.community-section .lead{margin-bottom:16px}
+.community-empty{max-width:760px;background:#fff;border:1px solid var(--line);padding:18px}
+.community-empty p{margin:0 0 12px}
+.community-empty label{margin:12px 0 6px}
+.community-empty textarea{width:100%;resize:vertical}
+.community-empty button{margin-top:10px;cursor:not-allowed;opacity:.6}

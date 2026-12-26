@@ -16,59 +16,120 @@
 </ul></div></header>
 <main><div class="wrap" style="padding-top:48px;padding-bottom:64px">
 <h1>Formulas &amp; Learning</h1>
-<p class="lead">Core reinforced concrete design equations with variable definitions and practical notes. Always verify against the current code edition.</p>
+<p class="lead">Review the equations and assumptions currently implemented by the demo calculator. These simplified checks are not independently validated design software.</p>
+<aside class="implementation-warning">
+<h2>Implementation notes</h2>
+<p>These pages document what the calculator currently computes; they are not a certification that the equations or results are correct for a project. Code references are the editions cited by this prototype. Confirm the adopted code, amendments, assumptions, and calculations with a qualified engineer before relying on results.</p>
+</aside>
+<p><a class="btn ghost sm" href="#community-review">Formula review &amp; suggestions</a></p>
 <input class="search" id="search" type="search" placeholder="Search formulas (e.g. shear, punching, φ)" aria-label="Search formulas">
 <div class="filters" role="group" aria-label="Filter by topic">
 <button data-filter="all" aria-pressed="true">All</button><button data-filter="beam" aria-pressed="false">Beams</button>
 <button data-filter="column" aria-pressed="false">Columns</button><button data-filter="footing" aria-pressed="false">Isolated Footings</button></div>
 
-<article class="formula" data-cat="beam"><span class="ref">NSCP 2015 Sec. 422.2 / ACI 318-14 Sec. 22.2</span><h3>Beam flexural strength (singly reinforced)</h3>
-<div class="eq">a  = As·fy / (0.85·f'c·b)
-φMn = φ·As·fy·(d − a/2)      φ = 0.90</div>
-<dl class="legend"><div><dt>f'c</dt><dd>concrete compressive strength</dd></div><div><dt>fy</dt><dd>steel yield strength</dd></div><div><dt>As</dt><dd>tension steel area</dd></div><div><dt>b, d</dt><dd>width, effective depth</dd></div><div><dt>a</dt><dd>stress block depth</dd></div><div><dt>φ</dt><dd>strength reduction factor</dd></div></dl>
-<p class="tip">Check that the section is tension-controlled (φ = 0.90) and that As meets the minimum steel requirement.</p>
-<a href="calculator.html#beam">Try this in the Beam template</a></article>
+<article class="formula" id="beam-flexure" data-cat="beam"><span class="ref">Calculator implementation · NSCP 2015 / ACI 318-14 references cited by the prototype</span><h3>Beam flexure</h3>
+<div class="eq">a = As·fy / (0.85·f'c·b)
+β1 = 0.85                                      if f'c ≤ 28 MPa
+β1 = max(0.65, 0.85 − 0.05·(f'c − 28)/7)   if f'c &gt; 28 MPa
+c = a/β1
+εt = 0.003·(d − c)/c       εy = fy/Es
+φ = 0.90                              when εt ≥ 0.005
+φ = 0.65                              when εt ≤ εy
+φ = 0.65 + 0.25·(εt − εy)/(0.005 − εy)   otherwise
+φMn = φ·As·fy·(d − a/2) / 10⁶       kN·m</div>
+<dl class="legend"><div><dt>As</dt><dd>tension steel area</dd></div><div><dt>f'c, fy</dt><dd>concrete and steel strengths in MPa</dd></div><div><dt>b, d</dt><dd>section width and effective depth in mm</dd></div><div><dt>Es</dt><dd>steel modulus in MPa</dd></div></dl>
+<p class="implementation-gap"><b>Current limitation:</b> the midspan check computes φ from strain. The support check hard-codes φ = 0.90 and uses the support-top bar count; it does not use the support-bottom or compression-bar inputs. The user-entered concrete strain is also not used (the calculation uses 0.003).</p>
+<a href="calculator.html#beam">Open the Beam template</a></article>
 
-<article class="formula" data-cat="beam"><span class="ref">NSCP 2015 Sec. 422.5 / ACI 318-14 Sec. 22.5</span><h3>Beam shear strength</h3>
-<div class="eq">Vc  = 0.17·λ·√f'c·bw·d
-Vs  = Av·fyt·d / s
-φVn = φ·(Vc + Vs)           φ = 0.75</div>
-<dl class="legend"><div><dt>λ</dt><dd>lightweight concrete factor</dd></div><div><dt>bw</dt><dd>web width</dd></div><div><dt>Av</dt><dd>stirrup area within spacing s</dd></div><div><dt>fyt</dt><dd>stirrup yield strength</dd></div><div><dt>s</dt><dd>stirrup spacing</dd></div></dl>
-<p class="tip">With f'c in MPa and dimensions in mm, Vc comes out in N. Check maximum spacing limits too.</p>
-<a href="calculator.html#beam">Try this in the Beam template</a></article>
+<article class="formula" id="beam-minimum-steel" data-cat="beam"><span class="ref">Calculator implementation · minimum reinforcement check</span><h3>Beam minimum tension steel</h3>
+<div class="eq">As,min = max(0.25·√f'c/fy, 1.4/fy)·b·d
+Check: As,min ≤ As,provided</div>
+<dl class="legend"><div><dt>f'c, fy</dt><dd>strengths in MPa</dd></div><div><dt>b, d</dt><dd>section width and effective depth in mm</dd></div><div><dt>As,provided</dt><dd>midspan tension bars only in this check</dd></div></dl>
+<p class="tip">This documents the check implemented in the demo; confirm the minimum-steel provisions and applicable exceptions for the governing code and member.</p>
+<a href="calculator.html#beam">Open the Beam template</a></article>
 
-<article class="formula" data-cat="column"><span class="ref">NSCP 2015 Sec. 422.4 / ACI 318-14 Sec. 22.4</span><h3>Column maximum axial strength (tied)</h3>
-<div class="eq">Po      = 0.85·f'c·(Ag − Ast) + fy·Ast
-φPn,max = 0.80·φ·Po         φ = 0.65 (tied)</div>
-<dl class="legend"><div><dt>Ag</dt><dd>gross section area</dd></div><div><dt>Ast</dt><dd>total longitudinal steel area</dd></div><div><dt>Po</dt><dd>nominal pure axial strength</dd></div><div><dt>φ</dt><dd>0.65 for compression-controlled tied columns</dd></div></dl>
-<p class="tip">The 0.80 factor accounts for accidental eccentricity. Keep Ast between 1% and 8% of Ag.</p>
-<a href="calculator.html#column">Try this in the Column template</a></article>
+<article class="formula" id="beam-shear" data-cat="beam"><span class="ref">Calculator implementation · shear and spacing checks</span><h3>Beam shear strength</h3>
+<div class="eq">Vc = 0.17·√f'c·b·d / 10³          kN
+Vs = Av·fyt·d / (s·10³)           kN
+φVn = 0.75·(Vc + Vs)
 
-<article class="formula" data-cat="column"><span class="ref">NSCP 2015 Sec. 422.4 / ACI 318-14 Sec. 22.4</span><h3>Axial-flexural interaction check</h3>
-<div class="eq">Plot (φMn, φPn) at several strain states:
-  1. pure compression   (Po)
-  2. balanced condition (εt = εy)
-  3. pure bending       (Pn = 0)
-Demand point (Mu, Pu) must lie inside the curve.</div>
-<dl class="legend"><div><dt>Pu</dt><dd>factored axial load</dd></div><div><dt>Mu</dt><dd>factored moment</dd></div><div><dt>εt</dt><dd>net tensile strain in extreme steel</dd></div><div><dt>εy</dt><dd>steel yield strain</dd></div></dl>
-<p class="tip">Building the full diagram by hand is slow. This is where a verified template saves the most time.</p>
-<a href="calculator.html#column">Try this in the Column template</a></article>
+Vs,limit = 0.33·√f'c·b·d / 10³
+smax = min(d/2, 600 mm)   if Vs ≤ Vs,limit
+smax = min(d/4, 300 mm)   otherwise
+If Vu &gt; 0.5·0.75·Vc:
+  Av/s ≥ max(0.062·√f'c, 0.35)·b/fyt</div>
+<dl class="legend"><div><dt>Av</dt><dd>stirrup area for the entered number of legs</dd></div><div><dt>fyt</dt><dd>stirrup yield strength in MPa</dd></div><div><dt>s</dt><dd>stirrup spacing in mm</dd></div><div><dt>b, d</dt><dd>beam width and effective depth in mm</dd></div></dl>
+<p class="implementation-gap"><b>Current assumption:</b> the calculation omits λ (effectively assumes λ = 1) and uses a simplified shear/spacing model. Verify the full code limits for the actual member.</p>
+<a href="calculator.html#beam">Open the Beam template</a></article>
 
-<article class="formula" data-cat="footing"><span class="ref">NSCP 2015 Sec. 422.6 / ACI 318-14 Sec. 22.6</span><h3>Footing punching shear (two-way)</h3>
-<div class="eq">Vc = min( 0.33·λ·√f'c ,
-          0.17·(1 + 2/β)·λ·√f'c ,
-          0.083·(αs·d/bo + 2)·λ·√f'c ) · bo·d
-φVc ≥ Vu                    φ = 0.75</div>
-<dl class="legend"><div><dt>bo</dt><dd>critical perimeter at d/2 from column face</dd></div><div><dt>β</dt><dd>long side / short side of column</dd></div><div><dt>αs</dt><dd>40 interior, 30 edge, 20 corner</dd></div><div><dt>Vu</dt><dd>factored shear on critical section</dd></div></dl>
-<p class="tip">Compute Vu from the net upward soil pressure outside the critical perimeter.</p>
-<a href="calculator.html#footing">Try this in the Footing template</a></article>
+<article class="formula" id="column-axial" data-cat="column"><span class="ref">Calculator implementation · NSCP 2015 / ACI 318-14 references cited by the prototype</span><h3>Tied column axial strength</h3>
+<div class="eq">Ag = b·h
+Ast = nx·ny·π·db²/4
+Po = [0.85·f'c·(Ag − Ast) + fy·Ast] / 10³   kN
+φPn,max = 0.80·0.65·Po                      kN
+Check: Pu ≤ φPn,max</div>
+<dl class="legend"><div><dt>Ag</dt><dd>gross section area in mm²</dd></div><div><dt>Ast</dt><dd>total longitudinal steel area in mm²</dd></div><div><dt>Pu</dt><dd>factored axial load in kN</dd></div></dl>
+<p class="tip">The implementation applies the tied-column φ and 0.80 factor shown above. Confirm the governing code provisions and detailing limits independently.</p>
+<a href="calculator.html#column">Open the Column template</a></article>
 
-<article class="formula" data-cat="footing"><span class="ref">NSCP 2015 Sec. 422.5 / ACI 318-14 Sec. 22.5</span><h3>Footing one-way (beam) shear</h3>
-<div class="eq">Vu  = qu·B·(L/2 − c/2 − d)       critical section at d from column face
-φVc = φ·0.17·λ·√f'c·B·d         φ = 0.75</div>
-<dl class="legend"><div><dt>qu</dt><dd>net factored soil pressure</dd></div><div><dt>B, L</dt><dd>footing width and length</dd></div><div><dt>c</dt><dd>column dimension in that direction</dd></div><div><dt>d</dt><dd>effective depth</dd></div></dl>
-<p class="tip">Usually punching shear governs depth, but check both directions.</p>
-<a href="calculator.html#footing">Try this in the Footing template</a></article>
+<article class="formula" id="column-interaction" data-cat="column"><span class="ref">Calculator implementation · approximate biaxial check</span><h3>Column biaxial flexure and shear</h3>
+<div class="eq">d = h − 40 − 12 − db/2
+φMn,x = 0.826·Ast·fy·d / 10⁶       kN·m
+φMn,y = 0.715·φMn,x
+DCRbiax = (Mux/φMn,x)¹·⁷ + (Muy/φMn,y)¹·⁷
+Check: DCRbiax ≤ 1
+
+φVc,x = 0.75·0.17·√f'c·b·d / 10³   kN
+φVc,y = 0.75·0.17·√f'c·h·d / 10³   kN</div>
+<dl class="legend"><div><dt>Mux, Muy</dt><dd>factored moments in kN·m</dd></div><div><dt>Vux, Vuy</dt><dd>factored shears checked against φVc,x and φVc,y</dd></div><div><dt>db</dt><dd>longitudinal bar diameter in mm</dd></div></dl>
+<p class="implementation-gap"><b>Important:</b> this is a simplified interaction approximation, not a calculated P–M interaction diagram. The effective-depth expression uses fixed 40 mm cover and 12 mm tie assumptions rather than the corresponding input fields.</p>
+<a href="calculator.html#column">Open the Column template</a></article>
+
+<article class="formula" id="footing-bearing" data-cat="footing"><span class="ref">Calculator implementation · service bearing check</span><h3>Footing bearing pressure</h3>
+<div class="eq">A = Lx·Ly
+qs = Ps/A
+qu = Pu/A
+Check: qs ≤ qa</div>
+<dl class="legend"><div><dt>Ps, Pu</dt><dd>service and factored axial loads in kN</dd></div><div><dt>Lx, Ly</dt><dd>footing plan dimensions in m</dd></div><div><dt>qa</dt><dd>allowable soil pressure in kPa</dd></div></dl>
+<p class="implementation-gap"><b>Critical limitation:</b> service and factored moments are not included. Pressure is treated as uniform, so this check does not evaluate eccentric bearing, uplift, or a pressure gradient.</p>
+<a href="calculator.html#footing">Open the Footing template</a></article>
+
+<article class="formula" id="footing-punching" data-cat="footing"><span class="ref">Calculator implementation · punching shear check</span><h3>Footing punching shear (two-way)</h3>
+<div class="eq">d = h − cover − dbx
+bo = 2·(cx + d + cy + d)
+β = max(cx, cy) / min(cx, cy)
+vc = min(0.33, 0.17·(1 + 2/β), 0.083·(40·d/bo + 2))·√f'c
+Vu = Pu − qu·(cx + d)·(cy + d) / 10⁶
+φVc = 0.75·vc·bo·d / 10³
+Check: Vu ≤ φVc</div>
+<dl class="legend"><div><dt>bo, d</dt><dd>critical perimeter and effective depth in mm</dd></div><div><dt>cx, cy</dt><dd>column dimensions in mm</dd></div><div><dt>qu</dt><dd>uniform factored pressure in kPa</dd></div><div><dt>vc</dt><dd>nominal concrete stress in MPa</dd></div></dl>
+<p class="implementation-gap"><b>Current assumptions:</b> αs = 40 (interior column) and uniform axial-only soil pressure. Edge/corner conditions and applied moments are not modeled.</p>
+<a href="calculator.html#footing">Open the Footing template</a></article>
+
+<article class="formula" id="footing-flexure" data-cat="footing"><span class="ref">Calculator implementation · one-way shear and flexural steel</span><h3>Footing one-way shear and flexure</h3>
+<div class="eq">lm = (member length − column size)/(2·10³)   m
+wm = strip width/10³                         m
+Vu = max(0, qu·wm·(lm − d/10³))              kN
+φVc = 0.75·0.17·√f'c·strip width·d/10³       kN
+Mu = qu·wm·lm²/2                             kN·m
+Ru = Mu·10⁶ / (0.90·strip width·d²)          MPa
+ρ = 0.85·f'c/fy·(1 − √(1 − 2·Ru/(0.85·f'c)))
+As,req = max(ρ·strip width·d, 0.0018·strip width·h)
+As,prov = strip width/spacing·π·dbx²/4</div>
+<dl class="legend"><div><dt>qu</dt><dd>uniform factored pressure</dd></div><div><dt>lm</dt><dd>cantilever projection from column face</dd></div><div><dt>Ru</dt><dd>calculated flexural stress parameter in MPa</dd></div><div><dt>ρ</dt><dd>calculated steel ratio</dd></div></dl>
+<p class="implementation-gap"><b>Known limitations:</b> this implementation uses dbx for provided steel in both directions; dby currently does not affect the check. The moment fields are omitted, and a negative square-root radicand marks flexure as a failed section. Treat the footing results as incomplete pending engineering review.</p>
+<a href="calculator.html#footing">Open the Footing template</a></article>
 <p id="no-results" class="note" hidden>No formulas match. Try another word or choose All.</p>
+
+<section class="community-section" id="community-review" aria-labelledby="community-title">
+<h2 id="community-title">Formula review &amp; suggestions</h2>
+<p class="lead">Use this area for formula corrections, questions, or suggestions. Shared comments are not connected yet.</p>
+<div class="community-empty" role="status">
+<p><b>Posting is not active.</b> This preview does not save or share comments. A shared discussion service must be configured before submissions can be enabled.</p>
+<label for="community-comment">Your comment</label>
+<textarea id="community-comment" rows="4" placeholder="Comments will be available when community posting is connected." disabled></textarea>
+<button class="btn sm" type="button" disabled>Post comment</button>
+</div>
+</section>
 </div></main>
 <footer><div class="wrap">Prototype for demonstration. Templates are design aids; the engineer of record remains responsible for results.</div></footer><script src="assets/js/main.js"></script></body></html>

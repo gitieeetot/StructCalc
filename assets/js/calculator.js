@@ -40,6 +40,7 @@ const T = {
   /* ---- RC beam inputs/results aligned to Beamby 2.0 demo defaults ---- */
   beam: {
     title: 'RC Beam: Flexure & Shear',
+    limitation: 'Simplified beam checks: the support flexure factor is fixed at 0.90, and compression-bar, support-bottom-bar, and user-entered concrete-strain inputs are not used in the checks.',
     f: [['#', 'Materials'], ['fc', "Concrete compressive strength f'c", 'MPa', 30], ['Es', 'Modulus of elasticity Es', 'MPa', 200000], ['fy', 'Main bar yield strength fy', 'MPa', 300], ['fyt', 'Stirrup yield strength fyt', 'MPa', 275],
         ['#', 'Section'], ['b', 'Beam width B', 'mm', 450], ['h', 'Beam depth H', 'mm', 650], ['cv', 'Concrete cover cc', 'mm', 40], ['ds', 'Stirrup diameter', 'mm', 10], ['db', 'Main bar diameter', 'mm', 16], ['ecu', 'Ultimate concrete strain ecu', '', 0.003], ['ln', 'Beam length ln', 'mm', 5000],
         ['#', 'Reinforcement'], ['legs', 'Stirrup legs', '', 2], ['midBars', 'Midspan tension bars', 'pcs/layer', 2], ['topBars', 'Midspan compression bars', 'pcs/layer', 2], ['supportBottom', 'Support bottom bars', 'pcs/layer', 2], ['supportTop', 'Support top bars', 'pcs/layer', 5], ['s', 'Stirrup spacing', 'mm', 290],
@@ -93,6 +94,7 @@ const T = {
   /* ---- Tied column inputs/results aligned to Kulom 2.0 defaults ---- */
   column: {
     title: 'RC Column: Axial, Flexure & Shear',
+    limitation: 'The biaxial flexure check is an approximate interaction equation, not a full axial–moment interaction diagram. Effective depth uses fixed cover and tie dimensions rather than the corresponding input fields.',
     f: [['#', 'Materials'], ['fc', "Concrete compressive strength f'c", 'MPa', 30], ['Es', 'Modulus of elasticity Es', 'MPa', 200000], ['fy', 'Main bar yield strength fy', 'MPa', 300], ['fyt', 'Tie yield strength fyt', 'MPa', 275],
         ['#', 'Section'], ['b', 'Column width along x (B)', 'mm', 500], ['h', 'Column depth along y (H)', 'mm', 500], ['Hcol', 'Column height', 'm', 5], ['cc', 'Concrete cover cc', 'mm', 40],
         ['#', 'Reinforcement'], ['dt', 'Tie diameter', 'mm', 12], ['db', 'Main bar diameter', 'mm', 20], ['nx', 'Main bars along x', '', 5], ['ny', 'Main bars along y', '', 5], ['nlegsx', 'Tie legs along x', '', 5], ['nlegsy', 'Tie legs along y', '', 5],
@@ -128,6 +130,7 @@ const T = {
   /* ---- Isolated footing inputs/results aligned to Powthing 3.0 defaults ---- */
   footing: {
     title: 'Isolated Footing',
+    limitation: 'Footing checks assume uniform soil pressure from axial loads only: entered service and factored moments are not included. The flexural steel check uses dbx in both directions and does not use dby.',
     f: [['#', 'Section properties'], ['Lx', 'Footing width Lx', 'm', 2], ['Ly', 'Footing length Ly', 'm', 1.5], ['h', 'Footing thickness h', 'mm', 300], ['cx', 'Column width cx', 'mm', 300], ['cy', 'Column length cy', 'mm', 300],
         ['#', 'Concrete & reinforcement'], ['fc', "Concrete compressive strength f'c", 'MPa', 21], ['fy', 'Rebar yield strength fy', 'MPa', 415], ['cb', 'Bottom cover', 'mm', 75], ['dbx', 'Main bar diameter along x', 'mm', 16], ['dby', 'Main bar diameter along y', 'mm', 16], ['sp', 'Bar spacing along x/y', 'mm', 150],
         ['#', 'Loads & soil'], ['Ps', 'Service vertical load Ps', 'kN', 800], ['Msx', 'Service moment about x', 'kN\u00B7m', 125], ['Msy', 'Service moment about y', 'kN\u00B7m', 100], ['Pu', 'Factored vertical load Pu', 'kN', 1200], ['Mux', 'Factored moment about x', 'kN\u00B7m', 250], ['Muy', 'Factored moment about y', 'kN\u00B7m', 125], ['qa', 'Allowable soil bearing qa', 'kPa', 100]],
@@ -291,23 +294,33 @@ function readInputs() {
 /* ---- Report ---- */
 const table = (head, rows) => `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows}</table>`;
 
-// Small utilization bar: full width = DCR of 1.0 (capacity reached).
-const bar = c => c.dcr === undefined ? '' : `<span class="bar ${c.ok ? '' : 'fail'}" title="Utilization"><i style="width:${Math.min(c.dcr, 1) * 100}%"></i></span>`;
-
 function renderReport(t, v, r, ok) {
   const meta = `<p><b>${esc($('pj').value || 'Untitled project')}</b><br>Prepared by: ${esc($('en').value || '-')} &nbsp; Date: ${esc($('dt').value || '-')}</p>`;
   const checks = r.checks.map(c => `<tr><td>${c.l}</td><td class="n">${c.v}</td><td>${c.u}</td>
-    <td class="${c.ok ? 'pass' : 'fail'}">${c.ok ? 'OK' : 'NG'}${c.n ? ' (' + c.n + ')' : ''}${bar(c)}</td></tr>`).join('');
+    <td class="${c.ok ? 'pass' : 'fail'}">${c.ok ? 'PASS' : 'FAIL'}${c.n ? ' (' + c.n + ')' : ''}</td></tr>`).join('');
   const rows = r.rows.map(x => `<tr><td>${x.l}</td><td class="n">${x.v}</td><td>${x.u}</td></tr>`).join('');
   const inputs = fieldsOf(tool).map(([k, label, unit]) => `<tr><td>${esc(label)}</td><td class="n">${v[k]}</td><td>${esc(unit)}</td></tr>`).join('');
+  const passed = r.checks.filter(c => c.ok).length;
+  const utilization = r.checks.map(c => {
+    const ratio = Number.isFinite(c.dcr) ? Math.max(0, c.dcr) : null;
+    const result = c.ok ? 'PASS' : 'FAIL';
+    return `<div class="utilization-item">
+      <div class="utilization-heading"><span>${esc(c.l)}</span><span class="${c.ok ? 'pass' : 'fail'}">${ratio === null ? result : `${f(ratio * 100, 0)}%`}</span></div>
+      ${ratio === null ? `<div class="utilization-note">${result} · rule-based check</div>` : `<div class="utilization-track" role="img" aria-label="${esc(c.l)} utilization ${f(ratio * 100, 0)} percent"><div class="utilization-fill ${c.ok ? '' : 'fail'}" style="width:${Math.min(ratio, 1) * 100}%"></div></div><div class="utilization-note">${f(ratio, 2)} demand / capacity</div>`}
+    </div>`;
+  }).join('');
 
   $('report').innerHTML = `<h2>${t.title}</h2>${meta}
-    <div class="drawbox">${toSVG(D[tool](v))}</div>
-    <div class="banner ${ok ? 'pass' : 'fail'}">${ok ? 'ALL CHECKS PASS' : 'ONE OR MORE CHECKS FAIL'}</div>
+    <div class="banner ${ok ? 'pass' : 'fail'}">${ok ? 'ALL CHECKS PASS' : 'DESIGN CHECKS NEED ATTENTION'}<div class="check-summary">${passed} of ${r.checks.length} checks pass</div></div>
+    <p class="implementation-gap"><b>Important limitations:</b> ${esc(t.limitation)}</p>
     <h3>Design checks</h3>${table(['Check', 'Demand \u2264 Capacity', 'Unit', 'Status'], checks)}
     <h3>Calculated values</h3>${table(['Item', 'Value', 'Unit'], rows)}
     <h3>Input data</h3>${table(['Parameter', 'Value', 'Unit'], inputs)}
     <p class="note">Simplified rectangular-section checks per NSCP 2015 / ACI 318-14. Not a substitute for engineering judgment; verify independently.</p>`;
+  $('visualization').innerHTML = `<div class="drawbox">${toSVG(D[tool](v))}</div>
+    <div class="draw-legend" aria-label="Drawing legend"><span><i class="legend-swatch"></i>Concrete</span><span><i class="legend-swatch tie"></i>Stirrups / column</span><span><i class="legend-swatch rebar"></i>Reinforcement</span></div>
+    <div class="banner ${ok ? 'pass' : 'fail'}">${ok ? 'ALL CHECKS PASS' : 'CHECKS REQUIRE REVIEW'}<div class="check-summary">${passed} of ${r.checks.length} checks pass</div></div>
+    <h3 class="utilization-title">Demand / capacity</h3><div class="utilization-list">${utilization}</div>`;
 }
 
 // Runs on every keystroke: validate, calculate, save, redraw.
@@ -317,6 +330,7 @@ function update() {
   if (!valid) {
     model = null;
     $('report').innerHTML = `<h2>${t.title}</h2><p class="fail">Enter a positive value in every field (loads may be 0).</p>`;
+    $('visualization').innerHTML = '<p class="note">Enter valid positive dimensions and material properties to update the drawing and check chart.</p>';
     return;
   }
   const r = t.calc(v), ok = r.checks.every(c => c.ok);
