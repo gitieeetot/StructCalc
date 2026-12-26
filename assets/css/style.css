@@ -114,11 +114,15 @@ footer .wrap{max-width:1200px}
 .date-picker-footer button{padding:6px 10px;border:0;border-radius:8px;background:transparent;color:var(--blue);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
 .date-picker-footer button:hover{background:#EFF6FF}
 #report h2{font-size:1.3rem;margin:0 0 10px}
-#report h3{font-size:1rem;margin:22px 0 8px}
-#report table{width:100%;border-collapse:collapse;font-size:.84rem;margin:8px 0 20px;background:#fff}
-#report th,#report td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
-#report th{background:#F1F5F9;color:#475569;font-family:var(--mono);font-size:.76rem}
-#report td.n{font-family:var(--mono)}
+#report h3,.detailed-report h3{font-size:1rem;margin:22px 0 8px}
+.detailed-report h2{font-size:1.25rem;margin:0 0 14px}
+.report-details-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.report-details-grid>section{min-width:0;padding:0}
+.report-details-grid>section h3{margin-top:0}
+#report table,.detailed-report table{width:100%;border-collapse:collapse;font-size:.84rem;margin:8px 0 20px;background:#fff}
+#report th,#report td,.detailed-report th,.detailed-report td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+#report th,.detailed-report th{background:#F1F5F9;color:#475569;font-family:var(--mono);font-size:.76rem}
+#report td.n,.detailed-report td.n{font-family:var(--mono)}
 .pass{color:var(--ok);font-weight:700}.fail{color:#DC2626;font-weight:700}
 .banner{padding:12px 14px;font-weight:700;border-left:4px solid;border-radius:8px;margin:14px 0}
 .banner.pass{background:#DCFCE7;border-color:var(--ok)}.banner.fail{background:#FEE2E2;border-color:#DC2626}
@@ -157,7 +161,7 @@ footer .wrap{max-width:1200px}
 @media(max-width:420px){.fld{grid-template-columns:minmax(0,1fr) minmax(76px,88px) max-content;gap:6px;font-size:.83rem}.fld input{padding:8px}.fld span:last-child{font-size:.7rem}.panel{padding:16px}}
 @media print{@page{margin:16mm}.nav,footer,.noprint,.inputs{display:none!important}body{background:#fff}
 .app{display:block}.visualization-panel{display:none!important}.panel{border:0;padding:0}h1{font-size:1.4rem}#report{font-size:11pt;overflow:visible}
-#report table{font-size:9pt;break-inside:auto}#report tr{break-inside:avoid}}
+#report table,.detailed-report table{font-size:9pt;break-inside:auto}#report tr,.detailed-report tr{break-inside:avoid}}
 /* formula search */
 .search{width:100%;max-width:380px;margin-top:18px}
 .implementation-warning{background:#FFF7ED;border:1px solid #FED7AA;border-left:4px solid #EA580C;border-radius:12px;padding:18px 20px;margin:22px 0}

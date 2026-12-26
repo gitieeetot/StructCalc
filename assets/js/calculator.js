@@ -358,9 +358,13 @@ function renderReport(t, v, r, ok) {
   $('report').innerHTML = `<h2>${t.title}</h2>${meta}
     <div class="banner ${ok ? 'pass' : 'fail'}">${ok ? 'ALL CHECKS PASS' : 'DESIGN CHECKS NEED ATTENTION'}<div class="check-summary">${passed} of ${r.checks.length} checks pass</div></div>
     <p class="implementation-gap"><b>Important limitations:</b> ${esc(t.limitation)}</p>
-    <h3>Design checks</h3>${table(['Check', 'Demand \u2264 Capacity', 'Unit', 'Status'], checks)}
-    <h3>Calculated values</h3>${table(['Item', 'Value', 'Unit'], rows)}
-    <h3>Input data</h3>${table(['Parameter', 'Value', 'Unit'], inputs)}
+    <h3>Design checks</h3>${table(['Check', 'Demand \u2264 Capacity', 'Unit', 'Status'], checks)}`;
+  $('report-details').hidden = false;
+  $('report-details').innerHTML = `<h2>Detailed design report</h2>
+    <div class="report-details-grid">
+      <section><h3>Calculated values</h3><div class="scroll">${table(['Item', 'Value', 'Unit'], rows)}</div></section>
+      <section><h3>Input data</h3><div class="scroll">${table(['Parameter', 'Value', 'Unit'], inputs)}</div></section>
+    </div>
     <p class="note">Simplified checks per ${CODE_BASIS}. The Excel results file is a snapshot and does not recalculate the design. Not a substitute for engineering judgment; verify independently.</p>`;
   $('visualization').innerHTML = `<figure class="drawbox">${toSVG(D[tool](v))}</figure>
     <div class="draw-legend" aria-label="Drawing legend"><span><i class="legend-swatch"></i>Concrete</span><span><i class="legend-swatch tie"></i>Stirrups / column</span><span><i class="legend-swatch rebar"></i>Reinforcement</span></div>
@@ -376,6 +380,8 @@ function update() {
   ['print', 'download-selected'].forEach(id => { $(id).disabled = !valid; });
   if (!valid) {
     model = null;
+    $('report-details').hidden = true;
+    $('report-details').innerHTML = '';
     $('report').innerHTML = `<h2>${t.title}</h2><p class="fail">${invalidCount ? `Enter valid positive values. Bar and leg counts must be whole numbers; the drawing limit is ${DRAWING_ENTITY_LIMIT} bars.` : 'Enter a positive value in every field (loads may be 0).'}</p>`;
     $('visualization').innerHTML = '<p class="note">Enter valid positive dimensions and material properties to update the drawing and check chart.</p>';
     return;
