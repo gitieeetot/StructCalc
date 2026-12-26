@@ -11,5 +11,12 @@ Static prototype: Mathcad & Excel RC templates (ACI 318 / NSCP 2015) + Formulas 
 - The live section drawings use responsive inline SVG and also export to DXF.
 
 ## Deploy (GitHub -> InfinityFree)
-Push to `main` and the workflow in `.github/workflows/deploy.yml` uploads changed files over FTP.
-Secrets needed in the GitHub repo: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`. Never commit passwords.
+The workflow in `.github/workflows/deploy.yml` uploads the site contents to InfinityFree's `/structcalc.infinityfreeapp.com/htdocs/` directory over FTP whenever changes are pushed to `main`. Saving a file in VS Code does not deploy it by itself: commit the changes and push the commit to `main`.
+
+Configure these repository secrets in GitHub under **Settings -> Secrets and variables -> Actions**:
+
+- `FTP_SERVER`: the FTP hostname shown in InfinityFree account details (not the File Manager URL).
+- `FTP_USERNAME`: the FTP username shown in InfinityFree account details.
+- `FTP_PASSWORD`: the FTP password.
+
+Never put FTP credentials in source files or commit them. To deploy without a new push, run **Deploy to InfinityFree** manually from the repository's **Actions** tab.
