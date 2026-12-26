@@ -18,7 +18,17 @@ jobs:
       # 1. Get the latest code from the repository
       - uses: actions/checkout@v5
 
-      # 2. Upload only the files that changed since the last deploy
+      # 2. Give static assets a unique URL for each deployment to bypass host/browser caches.
+      - name: Version static asset URLs
+        run: |
+          VERSION="${GITHUB_SHA:0:12}"
+          for file in index.html calculator.html formulas.html; do
+            sed -i -E \
+              "s|(assets/(css/style\\.css|js/main\\.js|js/calculator\\.js))([^\\\" ]*)|\\1?v=${VERSION}|g" \
+              "$file"
+          done
+
+      # 3. Upload changed files since the last deploy
       - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
