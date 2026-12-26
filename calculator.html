@@ -26,8 +26,12 @@
 <div id="fields"></div>
 <div class="actions"><button type="button" class="btn ghost sm" id="reset">Reset to sample values</button></div>
 </form>
-<section class="panel report-panel" id="report-wrap" aria-label="Engineering checks and calculation report"><div class="actions noprint"><button class="btn sm" id="print">Print / Save as PDF</button><button class="btn ghost sm" id="csv">Download CSV</button><button class="btn ghost sm" id="dxf">Download DXF (CAD)</button><button class="btn ghost sm" id="excel-export">Download results (.xlsx)</button><button class="btn ghost sm" id="project-save">Save project (.json)</button><button class="btn ghost sm" id="project-load">Open project (.json)</button><input id="project-file" type="file" accept=".json,application/json" hidden><a class="btn ghost sm" id="excel" href="assets/templates/Beamby-2.0.xlsm" download>Download Excel template (.xlsm)</a></div>
-<p class="note noprint export-help">Exports use the current valid inputs. The XLSX is a results snapshot, not a recalculating design workbook. DXF drawings are schematic; verify dimensions and detailing before use. Project JSON is downloaded to your device.</p>
+<section class="panel report-panel" id="report-wrap" aria-label="Engineering checks and calculation report"><div class="download-header noprint">
+<h3 class="download-title">Downloads</h3>
+<label class="download-kind" for="download-type">File type<select id="download-type"><option value="csv">CSV results</option><option value="dxf">CAD drawing (DXF)</option><option value="xlsx">Excel results (XLSX)</option><option value="project">StrucCalc project (JSON)</option></select></label>
+<button class="btn ghost sm" id="download-selected">Download selected</button><button class="btn sm" id="print">Download PDF</button><button class="btn ghost sm" id="project-load">Open project (JSON)</button><input id="project-file" type="file" accept=".json,application/json" hidden><a class="btn ghost sm" id="excel" href="assets/templates/Beamby-2.0.xlsm" download>Download Excel template (.xlsm)</a>
+</div>
+<p class="note noprint export-help">Choose a file type for the current valid inputs. Download PDF opens your browser's print dialog; choose Save as PDF. XLSX is a results snapshot, not a recalculating workbook. DXF drawings are schematic and must be checked before use. Project files stay on your device.</p>
 <p id="export-status" class="export-status noprint" role="status" aria-live="polite"></p>
 <div id="report" class="scroll" aria-live="polite"></div></section>
 <aside class="panel visualization-panel" aria-label="Structural visualization">

@@ -373,7 +373,7 @@ function update() {
   const t = T[tool], { v, valid, invalidCount } = readInputs();
   saveInputs();
   setExportStatus('');
-  ['print', 'csv', 'dxf', 'excel-export', 'project-save'].forEach(id => { $(id).disabled = !valid; });
+  ['print', 'download-selected'].forEach(id => { $(id).disabled = !valid; });
   if (!valid) {
     model = null;
     $('report').innerHTML = `<h2>${t.title}</h2><p class="fail">${invalidCount ? `Enter valid positive values. Bar and leg counts must be whole numbers; the drawing limit is ${DRAWING_ENTITY_LIMIT} bars.` : 'Enter a positive value in every field (loads may be 0).'}</p>`;
@@ -624,6 +624,21 @@ function downloadDXF() {
   downloadFile(`${outputBaseName()}-drawing.dxf`, new Blob([toDXF(D[tool](model.v))], { type: 'application/dxf;charset=utf-8' }));
 }
 
+function downloadSelected() {
+  const actions = {
+    csv: [downloadCSV, 'CSV download started.'],
+    dxf: [downloadDXF, 'DXF download started (millimeter units, named layers).'],
+    xlsx: [downloadXLSX, 'XLSX download started. It contains a calculation snapshot, not live formulas.'],
+    project: [saveProject, 'Project JSON download started. Use Open project to restore it later.']
+  };
+  const selected = actions[$('download-type').value];
+  if (!selected) {
+    setExportStatus('Choose a supported download type.', true);
+    return;
+  }
+  exportWithStatus(selected[0], selected[1]);
+}
+
 /* ---- Wiring ---- */
 function setTool(name, values) {
   tool = name;
@@ -638,11 +653,11 @@ function setTool(name, values) {
 document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.tool; setTool(b.dataset.tool); }));
 ['pj', 'en', 'dt'].forEach(id => $(id).addEventListener('input', update));
 $('reset').addEventListener('click', () => { clearStore(tool); buildForm(true); });
-$('print').addEventListener('click', () => window.print());
-$('csv').addEventListener('click', () => exportWithStatus(downloadCSV, 'CSV download started.'));
-$('dxf').addEventListener('click', () => exportWithStatus(downloadDXF, 'DXF download started (millimeter units, named layers).'));
-$('excel-export').addEventListener('click', () => exportWithStatus(downloadXLSX, 'XLSX download started. It contains a calculation snapshot, not live formulas.'));
-$('project-save').addEventListener('click', () => exportWithStatus(saveProject, 'Project JSON download started. Use Open project to restore it later.'));
+$('print').addEventListener('click', () => {
+  setExportStatus('Print dialog opened. Choose Save as PDF to download the report.');
+  window.print();
+});
+$('download-selected').addEventListener('click', downloadSelected);
 $('project-load').addEventListener('click', () => $('project-file').click());
 $('project-file').addEventListener('change', event => {
   const file = event.target.files && event.target.files[0];

@@ -8,7 +8,8 @@ Static prototype: Mathcad & Excel RC templates (ACI 318 / NSCP 2015) + Formulas 
 - Contact form is a front-end demo only; email/Messenger links are placeholders.
 - Calculator: calculator.html (Beamby, Kulom and Powthing demos). Defaults and input labels follow the supplied Excel templates; results remain simplified engineering checks and must be verified independently.
 - Excel downloads: assets/templates/Beamby-2.0.xlsm, assets/templates/Kulom-2.0.xlsm, assets/templates/Powthing-3.0.xlsm.
-- Calculator outputs: print/save the report as PDF, download current inputs/results as CSV or XLSX, and export the current schematic drawing as a millimeter-unit DXF with CONCRETE, TIES, and REBAR layers. The XLSX is a calculation snapshot, not a workbook that recalculates the design.
+- Calculator outputs are grouped in the Downloads header dropdown: CSV results, schematic DXF, XLSX results, or a StrucCalc project JSON. **Download PDF** opens the browser print dialog; choose **Save as PDF** there. The XLSX is a calculation snapshot, not a workbook that recalculates the design.
+- The Excel template link remains separate from the generated-results dropdown and downloads the selected element's `.xlsm` template.
 - Save/reopen calculator projects with the `.strucalc.json` file. It stores the selected template, inputs, project details, code basis, and units on the user's device; no project data is uploaded. The JSON schema is versioned.
 - The live section drawings use responsive inline SVG and also export to DXF. Drawings are schematic and must be checked before construction use.
 - All calculator outputs are preliminary aids; verify formulas, assumptions, detailing, and results independently with the engineer of record.
