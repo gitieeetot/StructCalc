@@ -249,16 +249,16 @@ function toSVG(sh) {
     const note = sh.find(shape => shape[0] === 'text');
     return `<p class="note">${esc(note ? note[4] : 'Drawing unavailable for these values.')}</p>`;
   }
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys) - (y1m(ys)), y1 = Math.max(...ys), pad = (x1 - x0) * 0.06;
-  function y1m(a) { return (Math.max(...a) - Math.min(...a)) * 0.2; }        // room for the caption under the shape
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const width = x1 - x0, height = y1 - y0, pad = Math.max(width, height) * 0.06;
   const Y = y => y1 - y, col = k => KIND[k][0];
-  const body = sh.map(s => {
+  const body = sh.filter(s => s[0] !== 'text').map(s => {
     if (s[0] === 'rect') return `<rect x="${s[1]}" y="${Y(s[2] + s[4])}" width="${s[3]}" height="${s[4]}" fill="${s[5] === 'c' ? '#F1F5F9' : 'none'}" stroke="${col(s[5])}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
     if (s[0] === 'circle') return `<circle cx="${s[1]}" cy="${Y(s[2])}" r="${s[3]}" fill="${col(s[4])}"/>`;
     if (s[0] === 'line') return `<line x1="${s[1]}" y1="${Y(s[2])}" x2="${s[3]}" y2="${Y(s[4])}" stroke="${col(s[5])}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
-    return `<text x="${s[1]}" y="${Y(s[2])}" font-size="${s[3]}" font-family="monospace" fill="${col(s[5])}">${esc(s[4])}</text>`;
   }).join('');
-  return `<svg class="draw" viewBox="${x0 - pad} ${0 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}" role="img" aria-label="Section drawing (updates with your inputs)">${body}</svg>`;
+  const caption = sh.find(s => s[0] === 'text');
+  return `<svg class="draw" viewBox="${x0 - pad} ${-pad} ${width + 2 * pad} ${height + 2 * pad}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Section drawing (updates with your inputs)">${body}</svg>${caption ? `<figcaption class="draw-caption">${esc(caption[4])}</figcaption>` : ''}`;
 }
 
 // Shapes -> DXF using millimeter units and named layers for CAD review.
@@ -362,7 +362,7 @@ function renderReport(t, v, r, ok) {
     <h3>Calculated values</h3>${table(['Item', 'Value', 'Unit'], rows)}
     <h3>Input data</h3>${table(['Parameter', 'Value', 'Unit'], inputs)}
     <p class="note">Simplified checks per ${CODE_BASIS}. The Excel results file is a snapshot and does not recalculate the design. Not a substitute for engineering judgment; verify independently.</p>`;
-  $('visualization').innerHTML = `<div class="drawbox">${toSVG(D[tool](v))}</div>
+  $('visualization').innerHTML = `<figure class="drawbox">${toSVG(D[tool](v))}</figure>
     <div class="draw-legend" aria-label="Drawing legend"><span><i class="legend-swatch"></i>Concrete</span><span><i class="legend-swatch tie"></i>Stirrups / column</span><span><i class="legend-swatch rebar"></i>Reinforcement</span></div>
     <div class="banner ${ok ? 'pass' : 'fail'}">${ok ? 'ALL CHECKS PASS' : 'CHECKS REQUIRE REVIEW'}<div class="check-summary">${passed} of ${r.checks.length} checks pass</div></div>
     <h3 class="utilization-title">Demand / capacity</h3><div class="utilization-list">${utilization}</div>`;

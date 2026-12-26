@@ -132,8 +132,9 @@ footer .wrap{max-width:1200px}
 .export-help{margin:8px 0}.export-status:empty{display:none}.export-status{margin:8px 0;padding:8px 10px;background:var(--slate);border-left:3px solid var(--blue);border-radius:6px}
 .export-status.pass{color:#166534;border-color:var(--ok)}.export-status.fail{color:#B91C1C;border-color:#DC2626}
 .scroll{overflow-x:auto;overscroll-behavior-x:contain}
-.drawbox{width:100%;margin:0 auto 14px;overflow:hidden}
-.draw{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px}
+.drawbox{width:100%;margin:0 auto 14px;padding:10px;display:grid;justify-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;background-color:#fff;background-image:linear-gradient(rgba(148,163,184,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.08) 1px,transparent 1px);background-size:18px 18px}
+.draw{width:100%;height:auto;max-height:520px;display:block;background:rgba(255,255,255,.76);border:1px solid rgba(226,232,240,.85);border-radius:10px}
+.draw-caption{width:100%;padding:9px 12px;border-radius:9px;background:#F1F5F9;color:var(--text);font-family:var(--mono);font-size:.78rem;line-height:1.5;text-align:center;overflow-wrap:anywhere}
 .draw-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:10px 0 20px;font-size:.78rem;color:var(--muted)}
 .draw-legend span{display:inline-flex;align-items:center;gap:6px}
 .legend-swatch{width:10px;height:10px;border-radius:2px;background:var(--navy)}
