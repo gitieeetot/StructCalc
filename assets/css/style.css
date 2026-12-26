@@ -66,6 +66,7 @@ footer{background:var(--navy);color:#94A3B8;padding:28px 0;font-size:.9rem}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* calculator */
 .calculator-wrap{width:100%;max-width:none}
+.calculator-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:18px}
 .app{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
 .panel{background:#fff;border:1px solid var(--line);padding:18px}
 .inputs,.report-panel,.visualization-panel{min-width:0}
@@ -85,7 +86,8 @@ footer{background:var(--navy);color:#94A3B8;padding:28px 0;font-size:.9rem}
 .banner.pass{background:#DCFCE7;border-color:var(--ok)}.banner.fail{background:#FEE2E2;border-color:#DC2626}
 .check-summary{font-size:.85rem;font-weight:500;margin:4px 0 0}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.download-toolbar{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;padding:12px;margin:-18px -18px 10px;background:var(--slate);border-bottom:1px solid var(--line)}
+.download-panel{min-width:0;background:#fff;border:1px solid var(--line);padding:14px 18px}
+.download-toolbar{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;padding:12px;background:var(--slate);border:1px solid var(--line)}
 .download-title{flex:0 0 100%;font-size:1rem;margin:0}
 .download-kind{flex:1 1 200px;min-width:200px}
 .download-kind select{width:100%}
@@ -111,6 +113,7 @@ footer{background:var(--navy);color:#94A3B8;padding:28px 0;font-size:.9rem}
 #visualization .banner{font-size:.9rem}
 @media(max-width:1055px){.app{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"inputs report" "visualization visualization"}
 .inputs{grid-area:inputs}.report-panel{grid-area:report}.visualization-panel{grid-area:visualization}}
+@media(max-width:800px){.calculator-intro{grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}}
 @media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-areas:"inputs" "report" "visualization"}.drawbox{max-width:100%}}
 @media print{@page{margin:16mm}.nav,footer,.noprint,.inputs{display:none!important}body{background:#fff}
 .app{display:block}.visualization-panel{display:none!important}.panel{border:0;padding:0}h1{font-size:1.4rem}#report{font-size:11pt;overflow:visible}
