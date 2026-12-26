@@ -11,7 +11,7 @@ Static prototype: Mathcad & Excel RC templates (ACI 318 / NSCP 2015) + Formulas 
 - The live section drawings use responsive inline SVG and also export to DXF.
 
 ## Deploy (GitHub -> InfinityFree)
-The workflow in `.github/workflows/deploy.yml` uploads the site contents to InfinityFree's `/structcalc.infinityfreeapp.com/htdocs/` directory over FTP whenever changes are pushed to `main`. Saving a file in VS Code does not deploy it by itself: commit the changes and push the commit to `main`.
+The workflow in `.github/workflows/deploy.yml` uploads the site contents to InfinityFree's `/structcalc.infinityfreeapp.com/htdocs/` directory over FTP whenever changes are pushed to `main`. It also deploys `.htaccess` cache headers so updated HTML, CSS, and JavaScript are revalidated instead of staying stale in the browser. Saving a file in VS Code does not deploy it by itself: commit the changes and push the commit to `main`.
 
 Configure these repository secrets in GitHub under **Settings -> Secrets and variables -> Actions**:
 
