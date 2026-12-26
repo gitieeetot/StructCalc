@@ -16,17 +16,19 @@
 </ul></div></header>
 <main><div class="wrap calculator-wrap" style="padding-top:40px;padding-bottom:64px">
 <h1 class="noprint">Quick check <span class="badge">Demo</span></h1>
-<p class="lead noprint">Excel-aligned demo of the Beamby, Kulom and Powthing templates. Enter values on the left; engineering checks and the live drawing update as you type. Units: MPa, mm, kN, kPa. Code basis: NSCP 2015 / ACI 318-14.</p>
+<p class="lead noprint">Excel-aligned demo of the Beamby, Kulom and Powthing templates. Enter values on the left; engineering checks and the live drawing update as you type. Units: MPa, mm, m, kN, kN·m, kPa. Code basis: NSCP 2015 / ACI 318-14.</p>
 <div class="filters noprint" role="group" aria-label="Choose template">
 <button data-tool="beam" aria-pressed="true">RC Beam</button><button data-tool="column" aria-pressed="false">RC Column</button><button data-tool="footing" aria-pressed="false">Isolated Footing</button></div>
 <!-- Inputs, engineering checks, and the live structural visualization. -->
 <div class="app">
 <form class="panel inputs" onsubmit="return false">
-<div class="meta"><label>Project<input id="pj" placeholder="Project name"></label><label>Prepared by<input id="en" placeholder="Engineer"></label><label>Date<input id="dt" type="date"></label></div>
+<div class="meta"><label>Project<input id="pj" maxlength="200" placeholder="Project name"></label><label>Prepared by<input id="en" maxlength="200" placeholder="Engineer"></label><label>Date<input id="dt" type="date"></label></div>
 <div id="fields"></div>
 <div class="actions"><button type="button" class="btn ghost sm" id="reset">Reset to sample values</button></div>
 </form>
-<section class="panel report-panel" id="report-wrap" aria-label="Engineering checks and calculation report"><div class="actions noprint"><button class="btn sm" id="print">Print / Save as PDF</button><button class="btn ghost sm" id="csv">Download CSV</button><button class="btn ghost sm" id="dxf">Download DXF (AutoCAD)</button><a class="btn ghost sm" id="excel" href="assets/templates/Beamby-2.0.xlsm" download>Download Excel template</a></div>
+<section class="panel report-panel" id="report-wrap" aria-label="Engineering checks and calculation report"><div class="actions noprint"><button class="btn sm" id="print">Print / Save as PDF</button><button class="btn ghost sm" id="csv">Download CSV</button><button class="btn ghost sm" id="dxf">Download DXF (CAD)</button><button class="btn ghost sm" id="excel-export">Download results (.xlsx)</button><button class="btn ghost sm" id="project-save">Save project (.json)</button><button class="btn ghost sm" id="project-load">Open project (.json)</button><input id="project-file" type="file" accept=".json,application/json" hidden><a class="btn ghost sm" id="excel" href="assets/templates/Beamby-2.0.xlsm" download>Download Excel template (.xlsm)</a></div>
+<p class="note noprint export-help">Exports use the current valid inputs. The XLSX is a results snapshot, not a recalculating design workbook. DXF drawings are schematic; verify dimensions and detailing before use. Project JSON is downloaded to your device.</p>
+<p id="export-status" class="export-status noprint" role="status" aria-live="polite"></p>
 <div id="report" class="scroll" aria-live="polite"></div></section>
 <aside class="panel visualization-panel" aria-label="Structural visualization">
 <h2>Visualization</h2>
