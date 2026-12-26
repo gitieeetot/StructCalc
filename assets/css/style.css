@@ -75,6 +75,32 @@ footer{background:var(--navy);color:#94A3B8;padding:28px 0;font-size:.9rem}
 .fld span:last-child{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
 .group{font-family:var(--mono);font-weight:700;color:var(--blue);font-size:.85rem;margin:16px 0 4px;border-bottom:1px solid var(--line)}
 .meta{display:grid;gap:8px}.meta input{width:100%}
+.date-meta{display:grid;gap:4px;min-width:0}
+.date-field-label{font-weight:600;font-size:.9rem}
+.date-picker{position:relative}
+.date-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.date-trigger:hover{border-color:#94A3B8}
+.date-trigger:focus-visible{outline:3px solid #93C5FD;outline-offset:1px}
+.date-trigger svg,.date-picker-header svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.date-trigger svg{color:var(--blue);flex:0 0 auto}
+.date-popover{position:absolute;top:calc(100% + 8px);left:0;z-index:30;width:min(320px,calc(100vw - 48px));padding:16px;border:1px solid #E2E8F0;border-radius:16px;background:#fff;box-shadow:0 18px 45px rgba(15,23,42,.18)}
+.date-popover[hidden]{display:none}
+.date-picker-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.date-picker-header h2{margin:0;font-size:1rem}
+.date-picker-header button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--text);cursor:pointer}
+.date-picker-header button:hover{background:var(--slate);color:var(--blue)}
+.date-weekdays,.date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.date-weekdays{margin-bottom:4px;color:var(--muted);font-size:.72rem;font-weight:700}
+.date-weekdays span{padding:4px 0}
+.date-day{height:36px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:.84rem;cursor:pointer}
+.date-day:hover{background:var(--slate)}
+.date-day.outside{color:#94A3B8}
+.date-day.today{box-shadow:inset 0 0 0 1px #93C5FD}
+.date-day[aria-pressed=true],.date-day[aria-pressed=true]:hover{background:var(--blue);color:#fff;box-shadow:none}
+.date-day:focus-visible{outline:3px solid #93C5FD;outline-offset:1px}
+.date-picker-footer{display:flex;justify-content:space-between;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #E2E8F0}
+.date-picker-footer button{padding:6px 10px;border:0;border-radius:8px;background:transparent;color:var(--blue);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+.date-picker-footer button:hover{background:#EFF6FF}
 #report h2{font-size:1.3rem;margin:0 0 8px}
 #report h3{font-size:1rem;margin:20px 0 6px}
 #report table{width:100%;border-collapse:collapse;font-size:.84rem;margin:6px 0 18px}

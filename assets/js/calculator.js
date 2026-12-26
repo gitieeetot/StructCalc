@@ -608,6 +608,7 @@ async function loadProject(file) {
     $('pj').value = project.metadata.project;
     $('en').value = project.metadata.preparedBy;
     $('dt').value = project.metadata.date;
+    updateDateTrigger();
     writeStore('meta', { pj: project.metadata.project, en: project.metadata.preparedBy });
     writeStore(project.template, project.inputs);
     location.hash = project.template;
@@ -670,8 +671,120 @@ function todayLocalISO() {
   return local.toISOString().slice(0, 10);
 }
 
+const datePickerState = { month: null, focus: null };
+
+function parseLocalDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return date.getFullYear() === Number(match[1]) && date.getMonth() === Number(match[2]) - 1 && date.getDate() === Number(match[3]) ? date : null;
+}
+
+function localDateISO(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function updateDateTrigger() {
+  const date = parseLocalDate($('dt').value);
+  $('date-display').textContent = date
+    ? new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(date)
+    : 'Select a date';
+}
+
+function renderDatePicker(focusDay = false) {
+  const month = datePickerState.month;
+  const selected = $('dt').value;
+  const focus = localDateISO(datePickerState.focus);
+  $('date-month').textContent = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(month);
+  const first = new Date(month.getFullYear(), month.getMonth(), 1);
+  const start = new Date(month.getFullYear(), month.getMonth(), 1 - first.getDay());
+  const weekdayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  $('date-grid').innerHTML = Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
+    const iso = localDateISO(date);
+    const outside = date.getMonth() !== month.getMonth();
+    const today = iso === todayLocalISO();
+    const classes = ['date-day', outside ? 'outside' : '', today ? 'today' : ''].filter(Boolean).join(' ');
+    return `<button class="${classes}" type="button" data-date="${iso}" aria-label="${weekdayFormatter.format(date)}" aria-pressed="${iso === selected}"${today ? ' aria-current="date"' : ''} tabindex="${iso === focus ? '0' : '-1'}">${date.getDate()}</button>`;
+  }).join('');
+  if (focusDay) $('date-grid').querySelector(`[data-date="${focus}"]`)?.focus();
+}
+
+function openDatePicker() {
+  const current = parseLocalDate($('dt').value) || parseLocalDate(todayLocalISO());
+  datePickerState.month = new Date(current.getFullYear(), current.getMonth(), 1);
+  datePickerState.focus = current;
+  $('date-picker').hidden = false;
+  $('date-trigger').setAttribute('aria-expanded', 'true');
+  renderDatePicker(true);
+}
+
+function closeDatePicker(restoreFocus = false) {
+  $('date-picker').hidden = true;
+  $('date-trigger').setAttribute('aria-expanded', 'false');
+  if (restoreFocus) $('date-trigger').focus();
+}
+
+function moveDatePickerMonth(amount) {
+  const year = datePickerState.month.getFullYear();
+  const month = datePickerState.month.getMonth() + amount;
+  const day = datePickerState.focus.getDate();
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  datePickerState.month = new Date(year, month, 1);
+  datePickerState.focus = new Date(year, month, Math.min(day, lastDay));
+  renderDatePicker(true);
+}
+
+function setDatePickerValue(value) {
+  $('dt').value = value;
+  updateDateTrigger();
+  closeDatePicker(true);
+  $('dt').dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function initializeDatePicker() {
+  $('date-trigger').addEventListener('click', () => {
+    if ($('date-picker').hidden) openDatePicker();
+    else closeDatePicker();
+  });
+  $('date-prev').addEventListener('click', () => moveDatePickerMonth(-1));
+  $('date-next').addEventListener('click', () => moveDatePickerMonth(1));
+  $('date-today').addEventListener('click', () => setDatePickerValue(todayLocalISO()));
+  $('date-clear').addEventListener('click', () => setDatePickerValue(''));
+  $('date-grid').addEventListener('click', event => {
+    const button = event.target.closest && event.target.closest('button[data-date]');
+    if (button) setDatePickerValue(button.dataset.date);
+  });
+  $('date-grid').addEventListener('keydown', event => {
+    const changes = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -datePickerState.focus.getDay(), End: 6 - datePickerState.focus.getDay() };
+    if (Object.prototype.hasOwnProperty.call(changes, event.key)) {
+      event.preventDefault();
+      datePickerState.focus.setDate(datePickerState.focus.getDate() + changes[event.key]);
+      datePickerState.month = new Date(datePickerState.focus.getFullYear(), datePickerState.focus.getMonth(), 1);
+      renderDatePicker(true);
+    } else if (event.key === 'PageUp' || event.key === 'PageDown') {
+      event.preventDefault();
+      moveDatePickerMonth(event.key === 'PageUp' ? -1 : 1);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      closeDatePicker(true);
+    }
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!$('date-picker').contains(event.target) && event.target !== $('date-trigger') && !$('date-trigger').contains(event.target)) closeDatePicker();
+  });
+  $('date-trigger').addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      openDatePicker();
+    }
+  });
+  updateDateTrigger();
+}
+
 // Start-up: restore project info, default date = today, open tab from URL hash.
 const meta = readStore('meta');
 $('pj').value = meta.pj || ''; $('en').value = meta.en || '';
 $('dt').value = meta.dt || todayLocalISO();
+initializeDatePicker();
 setTool(T[location.hash.slice(1)] ? location.hash.slice(1) : 'beam');
