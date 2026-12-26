@@ -1,4 +1,4 @@
-# Strucalc
+# StructCalc
 Static prototype: Mathcad & Excel RC templates (ACI 318 / NSCP 2015) + Formulas & Learning hub.
 
 - Local: copy to `C:\xampp\htdocs\strucalc\` -> http://localhost/strucalc/

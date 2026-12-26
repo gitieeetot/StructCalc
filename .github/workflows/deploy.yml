@@ -1,4 +1,4 @@
-# Strucalc: upload the site to InfinityFree (FTP) every time you push to the main branch.
+# StructCalc: upload the site to InfinityFree (FTP) every time you push to the main branch.
 #
 # One-time setup in GitHub: repo > Settings > Secrets and variables > Actions > New repository secret
 #   FTP_SERVER    hostname from InfinityFree > your account > FTP details (e.g. ftpupload.net)

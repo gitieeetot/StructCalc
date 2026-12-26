@@ -1,13 +1,14 @@
-/* Strucalc design system (shared by all pages)
+/* StructCalc design system (shared by all pages)
    Sections: tokens > layout > navbar > buttons/badges > hero > cards > previews > verification/form > formulas > calculator > print.
    Change colors/fonts in :root; everything else reads from those variables. */
 :root{--navy:#10213D;--blue:#2563EB;--slate:#F3F6FB;--line:#E2E8F0;--text:#1E293B;--muted:#64748B;--ok:#16A34A;
 --mono:"JetBrains Mono","Fira Code",ui-monospace,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}
-body{margin:0;font-family:var(--sans);color:var(--text);line-height:1.6;background:#F8FAFC;
-background-image:radial-gradient(ellipse at top left,rgba(37,99,235,.06),transparent 38rem)}
+body{margin:0;font-family:var(--sans);color:var(--text);line-height:1.6;background-color:#F8FAFC;
+background-image:linear-gradient(rgba(148,163,184,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.12) 1px,transparent 1px),linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px),radial-gradient(ellipse at top left,rgba(37,99,235,.05),transparent 38rem);
+background-size:24px 24px,24px 24px,120px 120px,120px 120px,auto}
 img{max-width:100%;display:block}a{color:var(--blue)}
-.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
 section{padding:76px 0}h1,h2,h3{color:var(--navy);line-height:1.2;margin:0 0 .5em;letter-spacing:-.025em}
 h1{font-size:clamp(2.2rem,5vw,4rem);letter-spacing:-.045em}h2{font-size:1.9rem}.lead{color:var(--muted);max-width:62ch;font-size:1.05rem}
 /* navbar */
@@ -75,7 +76,7 @@ footer .wrap{max-width:1200px}
 @media(max-width:520px){.wrap{padding-left:16px;padding-right:16px}section{padding:56px 0}.nav .wrap{height:64px}.nav ul{top:64px}.hero{gap:28px}.cta{gap:8px}.cta .btn{max-width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 /* calculator */
-.calculator-wrap{width:100%;max-width:none}
+.calculator-wrap{width:100%;max-width:1760px;margin-inline:auto}
 .calculator-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:18px}
 .app{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
 .panel{background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(15,23,42,.055)}

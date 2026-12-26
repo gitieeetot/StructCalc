@@ -1,4 +1,4 @@
-/** Strucalc: shared site scripts (all pages). Each block exits quietly if its elements are absent. */
+/** StructCalc: shared site scripts (all pages). Each block exits quietly if its elements are absent. */
 
 /* ---- Mobile navigation: toggle the menu and keep aria-expanded in sync ---- */
 const menuBtn = document.querySelector('.menu-btn');

@@ -1,5 +1,5 @@
 /**
- * Strucalc: online calculator
+ * StructCalc: online calculator
  * Units: MPa, mm, kN, kPa. Basis: NSCP 2015 / ACI 318-14 (simplified checks).
  *
  * File layout
